@@ -330,3 +330,23 @@ def test_read_only_draft_in_preference_location_is_never_replaced(
             page.get_by_role("combobox", name="Theme").select_option("dark")
             expect(page.get_by_role("alert")).to_be_visible()
             assert draft.read_text() == "Private draft"
+
+
+def test_small_penalty_is_not_announced_as_no_penalties(tmp_path: Path) -> None:
+    """A nonzero rate can round to zero on a long draft."""
+    draft = tmp_path.resolve() / "long.md"
+    draft.write_text("Crucial. " + "word " * 5000)
+    with (
+        session(
+            draft, watch=False, edit=False, preset="writing_quality", model=None
+        ) as url,
+        sync_playwright() as pw,
+        pw.chromium.launch() as browser,
+    ):
+        page = browser.new_page()
+        page.goto(url)
+        expect(page.locator("#points")).to_have_text("2")
+        expect(page.locator("#rate")).to_have_text("0.0")
+        expect(page.locator("#rate").get_by_role("img")).to_have_accessible_name(
+            "Below 10 points per 100 words"
+        )

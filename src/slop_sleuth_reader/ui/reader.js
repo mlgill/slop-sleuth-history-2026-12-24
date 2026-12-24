@@ -330,8 +330,8 @@ function render(snapshot) {
   profile(report, snapshot.guidance);
   const raw = report.findings.reduce((sum, item) => sum + Math.abs(item.penalty), 0);
   $("points").textContent = report.skipped ? "Skipped" : raw;
-  const rate = report.word_count < 20 ? null : (100 * raw / report.word_count).toFixed(1);
-  $("rate").textContent = report.skipped ? "Skipped" : rate ?? "Fewer than 20 words*";
+  const rate = report.word_count < 20 ? null : 100 * raw / report.word_count;
+  $("rate").textContent = report.skipped ? "Skipped" : rate?.toFixed(1) ?? "Fewer than 20 words*";
   $("threshold").hidden = (report.skipped || report.word_count >= 20) &&
     snapshot.blocks.every(item => item.density !== null);
   $("score").textContent = report.skipped ? "Skipped" : report.score + "/100";
@@ -341,8 +341,8 @@ function render(snapshot) {
   dot("score", snapshot.band, "Rule score: " + snapshot.band);
   dot("points", raw ? "light" : "clean", raw ? "Penalties present" : "No penalties");
   if (rate !== null) {
-    dot("rate", Number(rate) === 0 ? "clean" : Number(rate) < 10 ? "light" : "heavy",
-      Number(rate) === 0 ? "No penalties" : Number(rate) < 10 ? "Below 10 points per 100 words" : "At least 10 points per 100 words");
+    dot("rate", rate === 0 ? "clean" : rate < 10 ? "light" : "heavy",
+      rate === 0 ? "No penalties" : rate < 10 ? "Below 10 points per 100 words" : "At least 10 points per 100 words");
   } else dot("rate", "neutral", "Rate unavailable");
 
   function dot(id, band, label) {
