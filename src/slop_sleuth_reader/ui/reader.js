@@ -195,7 +195,7 @@ function renderFindings(points, findings, paragraphs, parts) {
     const box = node("details", "");
     const count = section.querySelectorAll("strong").length;
     const summary = node("summary", label);
-    summary.append(node("small", count + (count === 1 ? " finding" : " findings")));
+    summary.append(" ", node("small", count + (count === 1 ? " finding" : " findings")));
     box.append(summary, section);
     list.append(box);
   }
@@ -347,6 +347,7 @@ function render(snapshot) {
   $("count").textContent = "Findings · " + report.findings.length;
   $("signal").hidden = signal === null;
   $("signal").replaceChildren(node("h3", "Experimental model"), node("p", signal));
+  $("band").textContent = report.skipped ? "" : humanize(snapshot.band);
   dot("score", snapshot.band, "Rule score: " + snapshot.band);
   dot("points", raw ? "light" : "clean", raw ? "Penalties present" : "No penalties");
   if (rate !== null) {

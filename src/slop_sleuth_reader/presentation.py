@@ -61,7 +61,10 @@ def _ranges(
                 new = "Code"
             elif re.match(r"^\ufeff? {0,3}#{1,6}(?:[ \t]|$)", value):
                 new = "Heading"
-            elif re.match(r"^ {0,3}(?:[-+*]|\d{1,9}[.)])[ \t]+", value):
+            elif re.match(r"^ {0,3}(?:[-+*]|1[.)])[ \t]+", value) or (
+                (not i or kind != "Paragraph")
+                and re.match(r"^ {0,3}\d{1,9}[.)][ \t]+", value)
+            ):
                 new = "List"
             elif re.match(r"^ {0,3}>", value):
                 new = "Quote"
