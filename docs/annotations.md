@@ -58,7 +58,7 @@ overlaps at each distinct boundary and retain all active findings per segment.
   Never underline an approximate match or an entire document as a fallback.
 - `exclusions` contains protected `start` and `end` ranges from the engine's
   backtick code and paired HTML code/pre masks. These cover a subset of
-  Markdown. Legacy rules can count patterns in code. The reader skips those
+  Markdown. Tilde fences can still receive marks. Legacy rules can count patterns in code. The reader skips those
   marks. Choose an audience profile to mask code before scoring too.
 - `paragraphs` groups consecutive nonblank lines after masking. Each entry
   gives `start`, `end`, prose `word_count`, and `penalty`, the sum of the

@@ -1,7 +1,7 @@
 [project]
 site_name = "Slop Sleuth Docs"
 site_description = "Versioned documentation for Slop Sleuth, a rule-based prose linter for formulaic AI writing."
-site_author = "Eric Tramel"
+site_author = "Michelle Gill and Eric Tramel"
 site_url = "https://mlgill.github.io/slop-sleuth/docs/"
 repo_url = "https://github.com/mlgill/slop-sleuth"
 repo_name = "mlgill/slop-sleuth"
@@ -14,6 +14,8 @@ nav = [
   { "Get Started" = "get-started.md" },
   { "Agents" = "agents.md" },
   { "Writing profiles" = "writing-profiles.md" },
+  { "Local reader" = "reader.md" },
+  { "Integrations" = "integrations.md" },
   { "Annotations" = "annotations.md" },
   { "Rules" = [
     { "Overview" = "rules/index.md" },

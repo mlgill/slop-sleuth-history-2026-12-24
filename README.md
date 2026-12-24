@@ -11,11 +11,11 @@
 
 Slop Sleuth checks English prose locally. It points to phrases worth a second look, explains the rule behind each finding and scores the whole document. A high score means the rules found fewer problems. It tells you nothing about who wrote the text.
 
-Slop Sleuth builds on Eric W. Tramel’s slop-guard. See the [credits](#credits) for the project’s origins and contributors.
+Slop Sleuth is an independent project based on Eric W. Tramel’s slop-guard. See the [credits](#credits) for the project’s origins and contributors.
 
 ## Quick start
 
-Use Python 3.11+ and [uv](https://docs.astral.sh/uv/). Install from Git. This fork has no PyPI release.
+Use Python 3.11+ and [uv](https://docs.astral.sh/uv/). Install from Git. Slop Sleuth has no PyPI release.
 
 **Already using Slop Guard?** Both tools install the same four legacy commands.
 Follow the [side-by-side migration](docs/get-started.md#move-from-slop-guard)
@@ -38,16 +38,15 @@ slop-sleuth --annotations --preset professional-email draft.md
 
 [Annotation JSON](docs/annotations.md) omits the draft, its path and excerpts. The revision hash covers the original bytes, including line endings. Keep reports private. Legacy `sg -j` output can include source text and paths. Existing `slop_guard` imports, `sg`, `sg-fit`, `sg-hook` and the `slop-guard` MCP command still work.
 
-The optional browser reader requires a separate **private** checkout. With both source trees side by side, use an isolated environment. This avoids overwriting older tool installations.
+Install the [optional local reader](docs/reader.md) in a fresh environment. Keep an older two-package installation separate. Both versions supply the same Marked command.
 
 ```sh
-uv venv --python 3.13
-uv pip install ./slop-sleuth ./slop-sleuth-viz
-.venv/bin/slop-sleuth --viz draft.md
-.venv/bin/slop-sleuth --viz --watch draft.md
+uv venv --python 3.13 .reader
+uv pip install --python .reader/bin/python 'slop-sleuth[viz] @ git+https://github.com/mlgill/slop-sleuth@main'
+.reader/bin/slop-sleuth --viz --watch draft.md
 ```
 
-Watch mode follows changes made by another editor. Add `--edit` for explicit saves on supported systems. On macOS the companion also supplies a read-only `slop-sleuth-marked` processor. Lint and CI run without the reader or a model.
+The reader groups related findings by paragraph and shows the source beside them. Watch mode follows external changes. Add `--edit` for explicit saves. See [Marked and local model options](docs/integrations.md). CLI and MCP checks use neither the browser nor a model.
 
 ## Add to your agent
 
@@ -110,8 +109,10 @@ The MCP server exposes two read-only tools over stdio, both accepting an optiona
 
 | Tool | Signature | Behavior |
 | :--- | :--- | :--- |
-| `check_slop` | `(text, profile=None)` | Analyzes an inline string and returns structured JSON without echoing the input text. |
-| `check_slop_file` | `(file_path, profile=None)` | Reads UTF-8 text from disk and runs the same analysis without echoing the path; enforces absolute paths when `--require-absolute-paths` is active. |
+| `check_slop` | `(text, profile=None)` | Analyzes an inline string and returns structured results with matches and source context. |
+| `check_slop_file` | `(file_path, profile=None)` | Reads UTF-8 text from disk and runs the same analysis. File errors can include paths. Enforces absolute paths when `--require-absolute-paths` is active. |
+
+Keep MCP responses private. For reports without excerpts, use `--annotations`.
 
 Available presets (`--preset` in CLI/MCP/hook or `profile` per MCP call):
 
@@ -238,9 +239,17 @@ We also timed each default rule on 128 of those pages. The chart highlights the 
 
 See the [results and reproduction steps](benchmark/README.md) for the comparison, all six presets, timing limits and [recorded data](benchmark/results).
 
+### How often do the rules catch a style edit?
+
+The [paired editing benchmark](benchmark/edits/README.md) uses 24 clear synthetic edits and six debatable ones. Both defaults flagged wording in two clear edits. The broader `all` preset flagged five and missed nineteen. Each flagged one clean counterpart. The audience profiles caught none of the clear edits. See the examples and limits before choosing a preset.
+
+## Repository history
+
+See the [issue and pull request map](HISTORY.md) for the original GitHub fork. Code history and license notices remain here.
+
 ## Credits
 
-This fork builds on [Eric W. Tramel’s slop-guard](https://github.com/eric-tramel/slop-guard) and its contributors. It retains the rule engine, command line, Python API, MCP server and [MIT license](LICENSE). [Third-party notices](THIRD_PARTY_NOTICES.md) trace the semantic review work to Sam Havens and the report-only hook to Eric Tramel. Tramel also designed the newspaper and per-rule benchmarks. This fork adds audience profiles and a revision-aware annotation format.
+Slop Sleuth builds on [Eric W. Tramel’s slop-guard](https://github.com/eric-tramel/slop-guard) and its contributors. It retains the rule engine, command line, Python API, MCP server and [MIT license](LICENSE). [Third-party notices](THIRD_PARTY_NOTICES.md) trace the semantic review work to Sam Havens and the report-only hook to Eric Tramel. Tramel also designed the newspaper and per-rule benchmarks. Slop Sleuth adds audience profiles and a revision-aware annotation format.
 
 [Slop Sans by Context.dev](https://github.com/context-dot-dev/slopsans/blob/5773ac559bea48bc2d12abc88c2ef1474c092f9d/DESIGN.md) inspired the idea of keeping passage signals separate from underlined phrases. Its detector work draws on [DualDet-v3-9B](https://huggingface.co/ecogpt/dualdet-v3-9b) by [EcoGPT](https://ecogpt.com) ([attribution terms](https://github.com/context-dot-dev/slopsans/blob/main/dist/EcoGPT-LICENSE.txt)). Its [notices](https://github.com/context-dot-dev/slopsans/blob/main/dist/ThirdPartyNotices.txt) cover [MiniLM](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) (Apache 2.0) and [ONNX Runtime](https://github.com/microsoft/onnxruntime) (MIT). The [font has its own OFL](https://github.com/context-dot-dev/slopsans/blob/main/dist/OFL.txt). Slop Sleuth ships none of that code, data, model or font material. No endorsement is implied.
 

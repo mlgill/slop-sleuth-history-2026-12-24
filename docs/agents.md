@@ -4,7 +4,7 @@ icon: lucide/bot
 
 # Agents
 
-Both supported clients can select the `mlgill/slop-sleuth` fork explicitly:
+Both supported clients can select `mlgill/slop-sleuth` explicitly:
 
 ```bash
 uvx --from git+https://github.com/mlgill/slop-sleuth@main slop-guard
@@ -76,21 +76,21 @@ Claude Code `.mcp.json`:
 
 When the active pipeline includes any non-default preset, each violation the MCP tool returns carries a `category` field (`"ai_slop"` or `"writing_quality"`) and `category_counts` aggregates violations per category. For the default preset, MCP serialization can supply `null` for these optional fields; CLI output omits them.
 
-## Pin a fork revision
+## Pin a revision
 
-If an automation or team workflow needs a fixed revision, replace `@main` with a full commit SHA from this fork:
+If an automation or team workflow needs a fixed revision, replace `@main` with a full commit SHA from Slop Sleuth:
 
 ```bash
 uvx --from 'git+https://github.com/mlgill/slop-sleuth@<full-commit-sha>' slop-guard
 ```
 
-An upstream PyPI release does not select this fork. A bare `uvx slop-guard` may reuse a previously installed tool, so checking it on one machine does not establish what a fresh setup will run.
+An upstream PyPI release does not select Slop Sleuth. A bare `uvx slop-guard` may reuse a previously installed tool, so checking it on one machine does not establish what a fresh setup will run.
 
-Every published docs page also exposes a raw Markdown sibling at the same slug. For example, the rendered `get-started` page lives alongside `/docs/get-started.md`, which makes scripted crawling easier for agents and automation.
+GitHub Pages is disabled. Read Markdown in the repository’s `docs/` directory or build the documentation locally with `make docs-build`.
 
 ## Use an installed executable
 
-Install the fork with the command in [Get started](get-started.md#install-the-cli), then run `uv tool dir --bin`. Set the MCP command to the absolute `slop-guard` path in that directory; use no arguments for the default preset, or `["--preset", "writing_quality"]` for that preset. This starts the executable directly, so a desktop client does not invoke `uvx` on every connection. Keep a working existing configuration unless you intend to change it.
+Install Slop Sleuth with the command in [Get started](get-started.md#install-the-cli), then run `uv tool dir --bin`. Set the MCP command to the absolute `slop-guard` path in that directory; use no arguments for the default preset, or `["--preset", "writing_quality"]` for that preset. This starts the executable directly, so a desktop client does not invoke `uvx` on every connection. Keep a working existing configuration unless you intend to change it.
 
 After installation or an upgrade, confirm `--help` lists `--preset`, reconnect the client, list its tools, and call `check_slop` and `check_slop_file` with a prose sample. Verify successful structured results; server startup alone does not test the output schema.
 

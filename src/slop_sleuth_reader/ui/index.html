@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en" data-theme="THEME">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Slop Sleuth · Local reader</title>
+<link rel="stylesheet" href="/reader.css">
+<script src="/reader.js" type="module"></script>
+</head>
+<body>
+<header>
+  <svg aria-hidden="true" viewBox="0 0 92 82" width="78" height="70" stroke="#233732" stroke-linejoin="round" stroke-width="3">
+    <path fill="#e49b57" d="M11 42L8 12L32 26H47L68 13L66 43Q78 72 41 72Q2 72 11 42Z"/>
+    <path fill="#f5d8aa" d="M18 55Q30 45 41 53Q54 45 63 55Q57 72 41 72Q21 72 18 55"/>
+    <path fill="#4c8074" d="M17 22Q20 7 39 7Q58 8 61 22L68 28L9 28Z"/>
+    <path d="M18 22H61M39 8V22M35 54H44L40 58Z"/>
+    <circle cx="28" cy="43" r="2.5"/><circle cx="51" cy="43" r="2.5"/>
+    <path stroke-width="9" stroke-linecap="round" d="M64 56L81 73"/>
+    <circle cx="53" cy="43" r="17" fill="#b2e6de" fill-opacity=".55" stroke-width="5"/>
+    <path d="M43 41Q44 35 51 34" stroke="white" fill="none" stroke-linecap="round"/>
+  </svg>
+  <div><h1>Slop Sleuth</h1><div id="mode">Local reader</div></div>
+  <div class="controls">
+    <div id="status" role="status">Opening draft…</div>
+    <label class="theme">Theme
+      <select id="theme" autocomplete="off" disabled>
+        <option value="system">System</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+      </select>
+    </label>
+  </div>
+  <small id="theme-error" role="alert"></small>
+</header>
+<main hidden>
+  <article>
+    <div class="row"><h2>Draft</h2><span id="words"></span><div class="actions">
+      <button id="edit" hidden>Edit</button><button id="cancel" hidden>Cancel</button><button id="save" hidden>Save</button>
+    </div></div>
+    <div id="source"></div>
+    <textarea hidden aria-label="Edit draft" id="editor" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+  </article>
+  <aside>
+    <div class="row"><h2>Overall</h2><span id="profile"></span></div>
+    <dl>
+      <dt>Rule score <small>Higher is better</small></dt><dd id="score"></dd>
+      <dt>Raw penalty points <small>Lower is better</small></dt><dd id="points"></dd>
+      <dt>Points per 100 words <small>Lower is better</small></dt><dd id="rate"></dd>
+    </dl>
+    <small>The score uses weighted penalties. Raw points count each finding once, including those without a location.</small>
+    <small id="threshold">* We omit the rate below 20 words because it varies too much in short passages.</small>
+    <section id="signal" hidden></section>
+    <section id="review"></section>
+    <h3 id="count"></h3><div id="findings"></div>
+  </aside>
+</main>
+</body>
+</html>

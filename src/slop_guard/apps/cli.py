@@ -257,7 +257,7 @@ def _build_parser() -> argparse.ArgumentParser:
     mode.add_argument(
         "--viz",
         action="store_true",
-        help="Preview one file with the separately installed viewer.",
+        help="Preview one file with the optional [viz] reader.",
     )
     p.add_argument(
         "--watch", action="store_true", help="Refresh the preview on external edits."
@@ -301,12 +301,12 @@ def _preview(args: argparse.Namespace) -> int:
     try:
         if args.viz:
             try:
-                viewer = import_module("slop_sleuth_viz")
+                viewer = import_module("slop_sleuth_reader.server")
             except ModuleNotFoundError as exc:
-                if exc.name != "slop_sleuth_viz":
+                if exc.name != "orjson":
                     raise
                 print(
-                    "Install the private slop-sleuth-viz checkout alongside Slop Sleuth. See the README.",
+                    "Install Slop Sleuth with the [viz] extra from Git. See README.",
                     file=sys.stderr,
                 )
                 return EXIT_ERROR
@@ -324,7 +324,7 @@ def _preview(args: argparse.Namespace) -> int:
         return EXIT_THRESHOLD_FAILURE if report["score"] < args.threshold else EXIT_OK
     except (OSError, ValueError, ImportError) as exc:
         print(
-            "Preview unavailable. Check the file, encoding and companion installation."
+            "Preview unavailable. Check the file, encoding and [viz] installation."
             if args.viz
             else f"Annotation error: {exc}",
             file=sys.stderr,

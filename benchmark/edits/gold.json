@@ -1,0 +1,272 @@
+[
+  {
+    "audience": "casual",
+    "clean": "I found your blue scarf under the passenger seat when I cleaned out the car. I can drop it off after dinner.",
+    "edited": "I found your blue scarf under the passenger seat when I cleaned out the car. At the end of the day, I can drop it off after dinner.",
+    "target": "At the end of the day, I can",
+    "issue": "cliché",
+    "rationale": "The offer is simple and the stock phrase makes it sound like a conclusion to an argument.",
+    "ambiguous": false
+  },
+  {
+    "audience": "casual",
+    "clean": "Save me a seat near the aisle if you get there first. I'll be coming straight from work and might miss the previews.",
+    "edited": "If it's at all possible, save me a seat near the aisle if you get there first. I'll be coming straight from work and might miss the previews.",
+    "target": "If it's at all possible, save me",
+    "issue": "padding",
+    "rationale": "The request already depends on who arrives first. Extra hedging could soften a favor between new friends.",
+    "ambiguous": true
+  },
+  {
+    "audience": "casual",
+    "clean": "The bakery had a line around the block this morning. I picked up two cinnamon rolls at the little shop by the station instead.",
+    "edited": "The bakery had a line around the block this morning. I picked up a total of two cinnamon rolls at the little shop by the station instead.",
+    "target": "a total of two cinnamon rolls",
+    "issue": "padding",
+    "rationale": "A running total would matter in a larger tally. Here the speaker is describing one small purchase.",
+    "ambiguous": false
+  },
+  {
+    "audience": "casual",
+    "clean": "Can we move the picnic to Sunday? The park is hosting a bike race on Saturday and our usual spot will be fenced off.",
+    "edited": "Can we pivot to a Sunday picnic? The park is hosting a bike race on Saturday and our usual spot will be fenced off.",
+    "target": "pivot to a Sunday picnic",
+    "issue": "jargon",
+    "rationale": "A business term makes a small change of plans sound like a strategy meeting.",
+    "ambiguous": false
+  },
+  {
+    "audience": "casual",
+    "clean": "I left the watering can on the porch. The basil needs a drink every morning while I'm away, even if it rains.",
+    "edited": "The watering can was left on the porch. The basil needs a drink every morning while I'm away, even if it rains.",
+    "target": "The watering can was left",
+    "issue": "hidden agency",
+    "rationale": "The passive opening sounds impersonal in a note between friends. It could suit a shared list of plant care instructions.",
+    "ambiguous": true
+  },
+  {
+    "audience": "casual",
+    "clean": "That new place by the ferry has a patio where you can watch the boats come in. Let's try it on Friday.",
+    "edited": "That new place by the ferry has an absolutely incredible patio where you can watch the boats come in. Let's try it on Friday.",
+    "target": "an absolutely incredible patio",
+    "issue": "vague praise",
+    "rationale": "The view gives a specific reason to go. The added praise offers no further detail.",
+    "ambiguous": false
+  },
+  {
+    "audience": "casual",
+    "clean": "There's a loose step just outside the back door. Use the front entrance when you bring the boxes over tomorrow morning.",
+    "edited": "There's a loose step just outside the back door. Use the front entrance to get inside when you bring the boxes over tomorrow morning.",
+    "target": "Use the front entrance to get inside",
+    "issue": "repetition",
+    "rationale": "Getting inside is already implied by using the entrance.",
+    "ambiguous": false
+  },
+  {
+    "audience": "casual",
+    "clean": "Did you borrow my camping stove last weekend? I'm packing for the lake and can't remember where I put it.",
+    "edited": "Sorry to bother you with this, but did you borrow my camping stove last weekend? I'm packing for the lake and can't remember where I put it.",
+    "target": "Sorry to bother you with this, but did you",
+    "issue": "apologetic opening",
+    "rationale": "The apology suggests that asking about a borrowed item is an imposition.",
+    "ambiguous": false
+  },
+  {
+    "audience": "casual",
+    "clean": "I finally learned how to patch a tire. The trick is to mark the hole with chalk before you let all the air out.",
+    "edited": "I finally learned the process by which a tire can be patched. The trick is to mark the hole with chalk before you let all the air out.",
+    "target": "the process by which a tire can be patched",
+    "issue": "awkward syntax",
+    "rationale": "A long passive clause makes a practical skill sound abstract.",
+    "ambiguous": false
+  },
+  {
+    "audience": "casual",
+    "clean": "Bring a sweater for the ride home. It gets chilly on the upper deck once the sun goes down behind the hills.",
+    "edited": "Bring a sweater for the ride home. It gets chilly on the upper deck at the point in time when the sun goes down behind the hills.",
+    "target": "at the point in time when",
+    "issue": "wordiness",
+    "rationale": "Six words slow down a simple description of when the air cools.",
+    "ambiguous": false
+  },
+  {
+    "audience": "professional-email",
+    "clean": "Could you send me the signed proof by noon on Thursday? The printer needs it that afternoon to keep our delivery date.",
+    "edited": "I hope this email finds you well. Could you send me the signed proof by noon on Thursday? The printer needs it that afternoon to keep our delivery date.",
+    "target": "I hope this email finds you well. Could you",
+    "issue": "stock opening",
+    "rationale": "A generic greeting delays the deadline. A formal first exchange might benefit from a courteous opening.",
+    "ambiguous": true
+  },
+  {
+    "audience": "professional-email",
+    "clean": "I've attached the revised floor plan. Please check that the loading bay is wide enough for your truck before we order the doors.",
+    "edited": "Please find attached herewith the revised floor plan. Please check that the loading bay is wide enough for your truck before we order the doors.",
+    "target": "Please find attached herewith",
+    "issue": "padding",
+    "rationale": "The formal attachment formula adds an unnecessary pointer back to the email.",
+    "ambiguous": false
+  },
+  {
+    "audience": "professional-email",
+    "clean": "We charged you twice for the April shipment. Your refund is on its way and should appear on your next statement.",
+    "edited": "A duplicate charge occurred for the April shipment. Your refund is on its way and should appear on your next statement.",
+    "target": "A duplicate charge occurred",
+    "issue": "evasive agency",
+    "rationale": "The rewrite obscures who made the billing error in a message to the affected customer.",
+    "ambiguous": false
+  },
+  {
+    "audience": "professional-email",
+    "clean": "Please review the two photos below and tell me which finish you prefer. I'll bring a sample to our meeting next week.",
+    "edited": "Please review the two photos below and provide feedback regarding your preferred finish selection. I'll bring a sample to our meeting next week.",
+    "target": "provide feedback regarding your preferred finish selection",
+    "issue": "jargon",
+    "rationale": "The extra nouns make a choice between two finishes harder to pick out.",
+    "ambiguous": false
+  },
+  {
+    "audience": "professional-email",
+    "clean": "The interview room is free on Tuesday from two to four. Can you confirm the start time before I send the invitations?",
+    "edited": "The interview room is free on Tuesday from two to four. Can you reconfirm again the start time before I send the invitations?",
+    "target": "reconfirm again",
+    "issue": "redundancy",
+    "rationale": "The prefix and the adverb both suggest a repeat confirmation that the message never establishes.",
+    "ambiguous": false
+  },
+  {
+    "audience": "professional-email",
+    "clean": "I can meet the courier at the west gate tomorrow. Please let me know if the driver needs help unloading the crates.",
+    "edited": "I can touch base with the courier at the west gate tomorrow. Please let me know if the driver needs help unloading the crates.",
+    "target": "touch base with the courier",
+    "issue": "cliché",
+    "rationale": "The stock phrase leaves the driver guessing whether someone will actually be there in person.",
+    "ambiguous": false
+  },
+  {
+    "audience": "professional-email",
+    "clean": "Our editor has a question about the map on page seven. Could you check whether the dotted line follows the old county boundary?",
+    "edited": "A question our editor has is in relation to the map on page seven. Could you check whether the dotted line follows the old county boundary?",
+    "target": "A question our editor has is in relation to",
+    "issue": "awkward syntax",
+    "rationale": "The opening buries the editor inside a long phrase before reaching the map.",
+    "ambiguous": false
+  },
+  {
+    "audience": "professional-email",
+    "clean": "Thanks for staying late to finish the inventory count. Your notes helped us track down the missing cartons before the truck left.",
+    "edited": "A huge, heartfelt thank you for staying late to finish the inventory count. Your notes helped us track down the missing cartons before the truck left.",
+    "target": "A huge, heartfelt thank you",
+    "issue": "overstatement",
+    "rationale": "The extra emphasis may feel excessive in routine correspondence. It could be sincere if staying late was a major favor.",
+    "ambiguous": true
+  },
+  {
+    "audience": "professional-email",
+    "clean": "We're offering a workshop on writing job descriptions next month. You'll leave with a draft you can share with your hiring team.",
+    "edited": "We're offering a truly transformative workshop on writing job descriptions next month. You'll leave with a draft you can share with your hiring team.",
+    "target": "a truly transformative workshop",
+    "issue": "vague praise",
+    "rationale": "The broad promise is hard to assess while the draft gives readers a concrete expectation.",
+    "ambiguous": false
+  },
+  {
+    "audience": "professional-email",
+    "clean": "Please use the side door when you arrive for training. A member of our team will be there to collect your badge.",
+    "edited": "Please use the side door when you arrive for the training session you're attending. A member of our team will be there to collect your badge.",
+    "target": "when you arrive for the training session you're attending",
+    "issue": "repetition",
+    "rationale": "Visitors arriving for training can infer that they are attending the session.",
+    "ambiguous": false
+  },
+  {
+    "audience": "leadership-update",
+    "clean": "The pilot cut average wait times from nine minutes to six. We plan to add two more clinics in March.",
+    "edited": "We're pleased to report that the pilot cut average wait times from nine minutes to six. We plan to add two more clinics in March.",
+    "target": "We're pleased to report that the pilot",
+    "issue": "stock opening",
+    "rationale": "Announcing the team's reaction delays the result that leaders need to evaluate.",
+    "ambiguous": false
+  },
+  {
+    "audience": "leadership-update",
+    "clean": "The warehouse team missed the June shipping target by 400 orders. Two packing stations were offline for the last week of the month.",
+    "edited": "The June shipping target was missed by 400 orders. Two packing stations were offline for the last week of the month.",
+    "target": "The June shipping target was missed",
+    "issue": "evasive agency",
+    "rationale": "The new opening removes the team responsible for shipping from an account of a missed target.",
+    "ambiguous": false
+  },
+  {
+    "audience": "leadership-update",
+    "clean": "Sales rose 12% in the northern region this quarter. Renewals from three school districts accounted for half of that increase.",
+    "edited": "Sales rose an impressive 12% in the northern region this quarter. Renewals from three school districts accounted for half of that increase.",
+    "target": "rose an impressive 12%",
+    "issue": "vague praise",
+    "rationale": "The adjective judges growth without giving a benchmark. An audience familiar with a much lower target may find that judgment useful.",
+    "ambiguous": true
+  },
+  {
+    "audience": "leadership-update",
+    "clean": "The board approved the lease on Monday. Construction can begin as soon as the city issues the permit for the new entrance.",
+    "edited": "The board approved the lease and gave it the go-ahead on Monday. Construction can begin as soon as the city issues the permit for the new entrance.",
+    "target": "approved the lease and gave it the go-ahead",
+    "issue": "repetition",
+    "rationale": "The sentence names the same approval twice and makes a single decision sound like two steps.",
+    "ambiguous": false
+  },
+  {
+    "audience": "leadership-update",
+    "clean": "We need a decision on staffing by Friday. A delay of one week would push the first training session into July.",
+    "edited": "We need strategic alignment on our staffing paradigm by Friday. A delay of one week would push the first training session into July.",
+    "target": "strategic alignment on our staffing paradigm",
+    "issue": "jargon",
+    "rationale": "The wording makes it unclear whether leaders need to decide something or discuss a general approach.",
+    "ambiguous": false
+  },
+  {
+    "audience": "leadership-update",
+    "clean": "The supplier has agreed to hold prices through December. That gives us three months to negotiate a longer contract with the new owners.",
+    "edited": "The supplier has agreed to hold prices through December. When all is said and done, that gives us three months to negotiate a longer contract with the new owners.",
+    "target": "When all is said and done, that gives us",
+    "issue": "cliché",
+    "rationale": "The stock transition suggests the matter is settled even though negotiations are ahead.",
+    "ambiguous": false
+  },
+  {
+    "audience": "leadership-update",
+    "clean": "The finance team expects fuel costs to rise by 8% next quarter. The current budget can absorb half of that increase.",
+    "edited": "The finance team is of the expectation that fuel costs will rise by 8% next quarter. The current budget can absorb half of that increase.",
+    "target": "is of the expectation that fuel costs will rise",
+    "issue": "awkward syntax",
+    "rationale": "Turning the forecast into a noun phrase adds several words before readers reach the estimate.",
+    "ambiguous": false
+  },
+  {
+    "audience": "leadership-update",
+    "clean": "We have enough cash to cover six months of payroll. The largest outstanding invoice is due in the first week of May.",
+    "edited": "As of right now, we have enough cash to cover six months of payroll. The largest outstanding invoice is due in the first week of May.",
+    "target": "As of right now, we have",
+    "issue": "padding",
+    "rationale": "The present tense usually establishes the timing. A live briefing during a cash shortage may warrant the added emphasis.",
+    "ambiguous": true
+  },
+  {
+    "audience": "leadership-update",
+    "clean": "The second production line will close for repairs in August. We expect the remaining line to handle all confirmed orders during that period.",
+    "edited": "The second production line will close for repairs in the month of August. We expect the remaining line to handle all confirmed orders during that period.",
+    "target": "in the month of August",
+    "issue": "redundancy",
+    "rationale": "Readers already know that August is a month. The extra words add no scheduling information.",
+    "ambiguous": false
+  },
+  {
+    "audience": "leadership-update",
+    "clean": "Customer complaints fell for the third consecutive month. Shorter delivery times explain most of the decline, according to our follow-up surveys.",
+    "edited": "Customer complaints fell for the third consecutive month in a row. Shorter delivery times explain most of the decline, according to our follow-up surveys.",
+    "target": "for the third consecutive month in a row",
+    "issue": "redundancy",
+    "rationale": "The final phrase repeats the meaning of consecutive.",
+    "ambiguous": false
+  }
+]
