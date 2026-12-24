@@ -41,16 +41,16 @@
     <textarea hidden aria-label="Edit draft" id="editor" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
   </article>
   <aside>
-    <div class="row"><h2>Overall</h2><span id="profile"></span></div>
+    <h2>Overall</h2>
     <dl>
-      <dt>Rule score <small>Higher is better</small></dt><dd id="score"></dd>
+      <dt>Rule score <small>Higher is better</small></dt><dd><span id="score"></span><small id="band"></small></dd>
       <dt>Raw penalty points <small>Lower is better</small></dt><dd id="points"></dd>
       <dt>Points per 100 words <small>Lower is better</small></dt><dd id="rate"></dd>
     </dl>
     <small>The score uses weighted penalties. Raw points count each finding once, including those without a location.</small>
     <small id="threshold">* We omit the rate below 20 words because it varies too much in short passages.</small>
     <section id="signal" hidden></section>
-    <section id="review"></section>
+    <details id="review"><summary id="profile"></summary><div id="guidance"></div></details>
     <h3 id="count"></h3><div id="findings"></div>
   </aside>
 </main>

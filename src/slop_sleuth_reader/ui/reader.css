@@ -13,12 +13,12 @@ select{font:inherit;color:inherit;background:light-dark(#fffefa,#192725);border:
 h1,h2,#score{font: bold 2rem Georgia,serif;margin:0;letter-spacing:-.035em}
 h2,#score{font-size:1.55rem}
 h3{font-size:.73rem;margin:24px 0 12px;text-transform:uppercase;letter-spacing:.11em;color:light-dark(#43645c,#aed2c5);font-weight:700}
-#mode,#profile,aside small{color:light-dark(#465e56,#b3c9c1);font-size:.85rem;line-height:1.5}
+#mode,aside small{color:light-dark(#465e56,#b3c9c1);font-size:.85rem;line-height:1.5}
 #mode,aside small{display:block;margin-top:4px}
 dl{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;font-size:.93rem}
 dd{margin:0;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;max-width:10em}
-aside dt small{margin:0}
-h4{margin:18px 0 8px}
+aside dt small,#band{margin:0}
+h4{margin:8px 0}
 .controls{margin-left:auto;flex-wrap:wrap}
 #status{font-size:.93rem;color:light-dark(#276657,#8bdfc5);font-weight:600}
 #status.warn{color:light-dark(#ad3e22,#ffa991)}
@@ -82,3 +82,21 @@ summary{cursor:pointer;font-weight:600;margin-top:18px}
   aside{padding:16px}
   .actions{flex-wrap:wrap}
 }
+header > div{min-width:0;max-width:100%}
+#mode{overflow-wrap:anywhere;white-space:pre-wrap}
+.dot{display:inline-block;width:10px;height:10px;vertical-align:middle;margin:0 8px 2px 0;border-radius:50%;background:light-dark(#65756d,#aec2ba)}
+.clean{background:light-dark(#237459,#79d5ac)}
+.light,.moderate{background:light-dark(#956300,#ffcd64)}
+.heavy,.saturated{background:light-dark(#b23e29,#ff9987)}
+#review{margin:18px 0;border-block:1px solid light-dark(#ccd7d3,#51635d);padding:14px 0}
+#review summary{margin:0}
+#guidance{font-size:.9rem;line-height:1.5;overflow-wrap:anywhere}
+#guidance ul{padding-left:20px}
+#guidance li{margin-bottom:6px}
+#guidance li:first-child{font-weight:600}
+#findings > details > summary{border-radius:10px}
+#findings > details > summary small{display:inline;font-weight:500;margin-left:6px;white-space:nowrap}
+#findings section{padding:0 10px}
+#findings details[open] > summary{margin-bottom:8px}
+#findings section > button{border-radius:8px}
+#guidance h3{font:inherit;font-weight:700;letter-spacing:normal;text-transform:none;margin:8px 0}
