@@ -245,19 +245,11 @@ def test_collapsed_blocks_show_metrics_and_open_directly_to_exact_matches(
                 "Heading 1",
                 "Paragraph 1",
                 "Paragraph 2",
-                "Paragraph 3",
-                "Paragraph 4",
                 "Heading 2",
                 "List 1",
                 "Table 1",
-                "Code 1",
                 "Code 2",
-                "Paragraph 5",
                 "Paragraph 6",
-                "Quote 1",
-                "Heading 3",
-                "Table 2",
-                "Quote 2",
                 "Paragraph 7",
             ]
         )
@@ -271,10 +263,9 @@ def test_collapsed_blocks_show_metrics_and_open_directly_to_exact_matches(
         expect(short).to_contain_text("Penalty points: 2")
         expect(short).to_contain_text("Fewer than 20 words*")
         expect(page.locator("#threshold")).to_be_visible()
-        clean = summaries.filter(has_text="Paragraph 3")
-        expect(clean).to_contain_text("Per 100 words: 0.0")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-        wide = page.locator("#findings > details", has_text="Document-wide")
+        wide = page.locator("#count + #findings > details:first-child")
+        expect(wide.locator("summary")).to_have_text("Document-wide")
         wide.locator("summary").press("Space")
         expect(wide).to_contain_text("Exclamation density")
         group = page.locator("#findings > details", has_text="paradigm shift")

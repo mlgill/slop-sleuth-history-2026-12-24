@@ -99,7 +99,6 @@ function renderFindings(points, findings, paragraphs, parts) {
     counts.set(item.kind, number);
     const box = node("details", "");
     box.append(blockSummary(item, item.kind + " " + number));
-    list.append(box);
     return box;
   });
   const outside = node("details", "");
@@ -131,17 +130,18 @@ function renderFindings(points, findings, paragraphs, parts) {
     box.append(card);
     cards[id] = card;
   }
-  for (const box of sections) {
-    if (box.childElementCount === 1) box.append(node("p", "No findings."));
-  }
   function extra(box, title) {
     if (!box.childElementCount) return;
     box.prepend(node("summary", title));
     list.append(box);
   }
-  extra(outside, "Other passages");
   extra(documentWide, "Document-wide");
+  for (const box of sections) {
+    if (box.childElementCount > 1) list.append(box);
+  }
+  extra(outside, "Other passages");
   extra(uncertain, "No exact location");
+  if (!findings.length) list.append(node("p", "No findings."));
   return cards;
 }
 
