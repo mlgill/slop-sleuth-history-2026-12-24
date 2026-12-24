@@ -23,7 +23,7 @@ help:
 	@printf "  make docs-build    Build the Zensical docs site\n"
 	@printf "  make docs-check    Build docs and lint README/docs prose with slop-guard\n"
 	@printf "  make build         Build source and wheel distributions\n"
-	@printf "  make verify-wheel  Assert the built wheel ships slop_guard/py.typed\n"
+	@printf "  make verify-wheel  Assert built wheel assets and sdist hygiene\n"
 	@printf "  make clean         Remove local build and tool caches\n"
 
 sync:
@@ -69,7 +69,8 @@ build:
 	$(UV) build
 
 verify-wheel: build
-	$(UV_RUN) python -c 'from pathlib import Path; import zipfile; wheels = sorted(Path("dist").glob("*.whl")); assert wheels, "No wheel found in dist/"; wheel = wheels[-1]; names = set(zipfile.ZipFile(wheel).namelist()); target = "slop_guard/py.typed"; assert target in names, f"{target} missing from {wheel.name}"; print(f"verified {target} in {wheel.name}")'
+	$(UV_RUN) python -c 'from pathlib import Path; import zipfile; wheels = sorted(Path("dist").glob("*.whl"), key=lambda p: (p.stat().st_mtime, p.name)); assert wheels, "No wheel found in dist/"; wheel = wheels[-1]; zf = zipfile.ZipFile(wheel); names = set(zf.namelist()); zf.close(); target = "slop_guard/py.typed"; assert target in names, f"{target} missing from {wheel.name}"; print(f"verified {target} in {wheel.name}")'
+	$(UV_RUN) python -c 'from pathlib import Path; import tarfile; sdists = sorted(Path("dist").glob("slop_sleuth-*.tar.gz"), key=lambda p: (p.stat().st_mtime, p.name)); assert sdists, "No sdist found in dist/"; sdist = sdists[-1]; tf = tarfile.open(sdist, "r:gz"); members = tf.getnames(); tf.close(); forbidden = {".devcontainer", ".claude", ".codex", ".git", ".zsh_state_devcontainer", ".bash_history_devcontainer", "pr_body.md"}; bad = sorted(m for m in members if any(part in forbidden for part in (Path(m).parts[1:] if len(Path(m).parts) > 1 else Path(m).parts))); assert not bad, f"Forbidden entries in {sdist.name}: {bad}"; print(f"verified sdist hygiene for {sdist.name}")'
 
 clean:
 	rm -rf .coverage .pytest_cache .ruff_cache build dist htmlcov site
