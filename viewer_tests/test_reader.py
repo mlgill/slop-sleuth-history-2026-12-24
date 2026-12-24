@@ -206,9 +206,12 @@ def test_grouped_rules_keep_exact_jumps_counts_and_short_penalties(
         "The ferry returned to the pier at noon on Monday and the crew carried "
         "the last crate to the station.\n\nGo! Wait! Again! Now! Yes!\n\n"
         "Crucial update\n===\n- Crucial\n\n| Plan |\n| --- |\n| Crucial |\n\n"
-        "```sh\n# Crucial\n```\n\n~~~sh\n\n# Crucial\nmake\n~~~\n\nCrucial change."
+        "```sh\n# Crucial\n```\n\n~~~sh\n\n# Crucial\nmake\n~~~\n\n"
+        "```example``` stays inline.\n\nCrucial change."
     )
-    draft.write_text(text)
+    # CR-only lines leave this inline code span in a prose block.
+    text = text.replace("\n", "\r")
+    draft.write_bytes(text.encode())
     report = annotate(text, preset="all")
     with (
         session(draft, watch=False, edit=False, preset="all", model=None) as url,
@@ -229,7 +232,7 @@ def test_grouped_rules_keep_exact_jumps_counts_and_short_penalties(
         expect(page.locator("aside details[open]")).to_have_count(0)
         summaries = page.locator("#findings > details > summary")
         expect(summaries.filter(has_text="Heading")).to_have_count(2)
-        for label in ("Paragraph 1", "List", "Table", "Paragraph 5"):
+        for label in ("Paragraph 1", "List", "Table", "Paragraph 6"):
             expect(summaries.filter(has_text=label)).to_have_count(1)
         summaries.filter(has_text="Heading").first.press("Space")
         page.get_by_role("button", name="Show Heading").click()
@@ -246,7 +249,7 @@ def test_grouped_rules_keep_exact_jumps_counts_and_short_penalties(
         clean = headings.filter(has_text="Paragraph 3")
         expect(clean).to_contain_text("Per 100 words: 0.0")
         clean.press("Enter")
-        expect(page.locator("#source .selected")).to_have_text(text.split("\n\n")[2])
+        expect(page.locator("#source .selected")).to_have_text(text.split("\r\r")[2])
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         wide = page.locator("#findings > details", has_text="Document-wide")
         wide.locator("summary").press("Space")

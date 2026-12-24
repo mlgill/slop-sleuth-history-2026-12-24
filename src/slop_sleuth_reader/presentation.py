@@ -56,7 +56,7 @@ def _ranges(
                     fence[0]
                 ):
                     fence = ""
-            elif opening := re.match(r"^ {0,3}(~{3,}|`{3,})", value):
+            elif opening := re.match(r"^ {0,3}(~{3,}|`{3,}(?=[^`]*$))", value):
                 fence = opening[1]
                 new = "Code"
             elif re.match(r"^\ufeff? {0,3}#{1,6}(?:[ \t]|$)", value):
@@ -125,7 +125,7 @@ def blocks(text: str, report: dict[str, Any]) -> list[dict[str, Any]]:
                 end=end,
                 word_count=words,
                 penalty=penalty,
-                density=round(100 * penalty / words, 2) if words >= 20 else None,
+                density=100 * penalty / words if words >= 20 else None,
             )
         )
     return result
