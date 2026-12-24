@@ -1,0 +1,518 @@
+{
+  "upstream": {
+    "revision": "7ef2113c52f1b4765287f90ac0741b2051d66fcb",
+    "python": "3.13.17",
+    "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "timings": {
+      "default": {
+        "median_ms": 11.411,
+        "p90_ms": 19.013,
+        "peak_python_bytes": 4302765
+      }
+    },
+    "summary": {
+      "default": {
+        "clear": {
+          "n": 24,
+          "clean_flags": 1,
+          "hits": 2,
+          "ties": 22,
+          "lower": 2,
+          "higher_density": 2,
+          "mean_delta": -8.17
+        },
+        "ambiguous": {
+          "n": 6,
+          "clean_flags": 0,
+          "hits": 1,
+          "ties": 5,
+          "lower": 1,
+          "higher_density": 1,
+          "mean_delta": -16.33
+        }
+      }
+    },
+    "news": {
+      "default": {
+        "lower": 0,
+        "hits": 0,
+        "baseline_sha256": "200e0f49885df5fce6dc3c9bb9bdfcdaa19b2baa54f1509758c67dd0ee7c0cbc"
+      }
+    },
+    "process_peak_native_units": 560824320
+  },
+  "sleuth": {
+    "revision": "fa0d18e15f5ecc8f4a66a978c4b8d9ee52aa63d1",
+    "python": "3.13.17",
+    "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "timings": {
+      "default": {
+        "median_ms": 11.3,
+        "p90_ms": 19.057,
+        "peak_python_bytes": 4303404
+      },
+      "all": {
+        "median_ms": 23.742,
+        "p90_ms": 36.412,
+        "peak_python_bytes": 4308293
+      },
+      "email": {
+        "median_ms": 14.602,
+        "p90_ms": 21.756,
+        "peak_python_bytes": 4123391
+      }
+    },
+    "summary": {
+      "default": {
+        "clear": {
+          "n": 24,
+          "clean_flags": 1,
+          "hits": 2,
+          "ties": 22,
+          "lower": 2,
+          "higher_density": 2,
+          "mean_delta": -8.17
+        },
+        "ambiguous": {
+          "n": 6,
+          "clean_flags": 0,
+          "hits": 1,
+          "ties": 5,
+          "lower": 1,
+          "higher_density": 1,
+          "mean_delta": -16.33
+        }
+      },
+      "writing_quality": {
+        "clear": {
+          "n": 24,
+          "clean_flags": 0,
+          "hits": 3,
+          "ties": 21,
+          "lower": 3,
+          "higher_density": 3,
+          "mean_delta": -11.38
+        },
+        "ambiguous": {
+          "n": 6,
+          "clean_flags": 0,
+          "hits": 0,
+          "ties": 6,
+          "lower": 0,
+          "higher_density": 0,
+          "mean_delta": 0
+        }
+      },
+      "all": {
+        "clear": {
+          "n": 24,
+          "clean_flags": 1,
+          "hits": 5,
+          "ties": 19,
+          "lower": 5,
+          "higher_density": 5,
+          "mean_delta": -19.54
+        },
+        "ambiguous": {
+          "n": 6,
+          "clean_flags": 0,
+          "hits": 1,
+          "ties": 5,
+          "lower": 1,
+          "higher_density": 1,
+          "mean_delta": -16.33
+        }
+      },
+      "casual": {
+        "clear": {
+          "n": 24,
+          "clean_flags": 0,
+          "hits": 0,
+          "ties": 24,
+          "lower": 0,
+          "higher_density": 0,
+          "mean_delta": 0
+        },
+        "ambiguous": {
+          "n": 6,
+          "clean_flags": 0,
+          "hits": 0,
+          "ties": 6,
+          "lower": 0,
+          "higher_density": 0,
+          "mean_delta": 0
+        }
+      },
+      "professional-email": {
+        "clear": {
+          "n": 24,
+          "clean_flags": 0,
+          "hits": 0,
+          "ties": 24,
+          "lower": 0,
+          "higher_density": 0,
+          "mean_delta": 0
+        },
+        "ambiguous": {
+          "n": 6,
+          "clean_flags": 0,
+          "hits": 0,
+          "ties": 6,
+          "lower": 0,
+          "higher_density": 0,
+          "mean_delta": 0
+        }
+      },
+      "leadership-update": {
+        "clear": {
+          "n": 24,
+          "clean_flags": 0,
+          "hits": 0,
+          "ties": 24,
+          "lower": 0,
+          "higher_density": 0,
+          "mean_delta": 0
+        },
+        "ambiguous": {
+          "n": 6,
+          "clean_flags": 0,
+          "hits": 0,
+          "ties": 6,
+          "lower": 0,
+          "higher_density": 0,
+          "mean_delta": 0
+        }
+      },
+      "intended": {
+        "clear": {
+          "n": 24,
+          "clean_flags": 0,
+          "hits": 0,
+          "ties": 24,
+          "lower": 0,
+          "higher_density": 0,
+          "mean_delta": 0
+        },
+        "ambiguous": {
+          "n": 6,
+          "clean_flags": 0,
+          "hits": 0,
+          "ties": 6,
+          "lower": 0,
+          "higher_density": 0,
+          "mean_delta": 0
+        }
+      }
+    },
+    "news": {
+      "default": {
+        "lower": 0,
+        "hits": 0,
+        "baseline_sha256": "200e0f49885df5fce6dc3c9bb9bdfcdaa19b2baa54f1509758c67dd0ee7c0cbc"
+      },
+      "writing_quality": {
+        "lower": 64,
+        "hits": 64,
+        "baseline_sha256": "bb9dd06ee1e32ec7892a635ca3e61fdd3974c3fd2e3310b7846299b7b999dd8f"
+      },
+      "all": {
+        "lower": 64,
+        "hits": 64,
+        "baseline_sha256": "ede9407d6a4d96359ec24657ece6e4656bbc9e0a2eabc8f8dfa091858baac86b"
+      },
+      "casual": {
+        "lower": 62,
+        "hits": 64,
+        "baseline_sha256": "9babdaf5fb19df5095c31034af97886879523bed4b1693b46673502029d12f41"
+      },
+      "professional-email": {
+        "lower": 64,
+        "hits": 64,
+        "baseline_sha256": "d3e727ba1cfd2c84c5db320ac06dfe04e383f6787fcf819d6a7f9fbe0b5657b6"
+      },
+      "leadership-update": {
+        "lower": 64,
+        "hits": 64,
+        "baseline_sha256": "aebb92001faa9a629381f6843e3b0b7f8c2ec9d4c114fc5362a77cedcc26d427"
+      }
+    },
+    "markup": {
+      "writing_quality": {
+        "exact": 8,
+        "unlocated": 8,
+        "excluded": 8,
+        "protected_hits": 2,
+        "revision": 10,
+        "unchanged": 10
+      },
+      "all": {
+        "exact": 8,
+        "unlocated": 8,
+        "excluded": 8,
+        "protected_hits": 2,
+        "revision": 10,
+        "unchanged": 10
+      },
+      "casual": {
+        "exact": 8,
+        "unlocated": 0,
+        "excluded": 8,
+        "protected_hits": 2,
+        "revision": 10,
+        "unchanged": 10
+      },
+      "professional-email": {
+        "exact": 8,
+        "unlocated": 0,
+        "excluded": 8,
+        "protected_hits": 2,
+        "revision": 10,
+        "unchanged": 10
+      },
+      "leadership-update": {
+        "exact": 8,
+        "unlocated": 0,
+        "excluded": 8,
+        "protected_hits": 2,
+        "revision": 10,
+        "unchanged": 10
+      }
+    },
+    "repeat": {
+      "casual": [
+        0,
+        1
+      ],
+      "professional-email": [
+        0,
+        1
+      ],
+      "leadership-update": [
+        1,
+        5
+      ]
+    },
+    "boundaries": {
+      "casual": [
+        [
+          9,
+          9,
+          true,
+          false,
+          0,
+          null,
+          100
+        ],
+        [
+          10,
+          10,
+          false,
+          false,
+          1,
+          null,
+          2
+        ],
+        [
+          19,
+          19,
+          false,
+          false,
+          1,
+          null,
+          12
+        ],
+        [
+          20,
+          20,
+          false,
+          false,
+          1,
+          5.0,
+          14
+        ],
+        [
+          49,
+          49,
+          false,
+          false,
+          1,
+          2.04,
+          44
+        ],
+        [
+          50,
+          50,
+          false,
+          true,
+          1,
+          2.0,
+          45
+        ],
+        [
+          100,
+          100,
+          false,
+          true,
+          1,
+          1.0,
+          67
+        ]
+      ],
+      "professional-email": [
+        [
+          9,
+          9,
+          true,
+          false,
+          0,
+          null,
+          100
+        ],
+        [
+          10,
+          10,
+          false,
+          false,
+          2,
+          null,
+          0
+        ],
+        [
+          19,
+          19,
+          false,
+          false,
+          2,
+          null,
+          1
+        ],
+        [
+          20,
+          20,
+          false,
+          false,
+          2,
+          10.0,
+          2
+        ],
+        [
+          49,
+          49,
+          false,
+          false,
+          2,
+          4.08,
+          20
+        ],
+        [
+          50,
+          50,
+          false,
+          true,
+          2,
+          4.0,
+          20
+        ],
+        [
+          100,
+          100,
+          false,
+          true,
+          2,
+          2.0,
+          45
+        ]
+      ],
+      "leadership-update": [
+        [
+          9,
+          9,
+          true,
+          false,
+          0,
+          null,
+          100
+        ],
+        [
+          10,
+          10,
+          false,
+          false,
+          2,
+          null,
+          0
+        ],
+        [
+          19,
+          19,
+          false,
+          false,
+          2,
+          null,
+          1
+        ],
+        [
+          20,
+          20,
+          false,
+          false,
+          2,
+          10.0,
+          2
+        ],
+        [
+          49,
+          49,
+          false,
+          false,
+          2,
+          4.08,
+          20
+        ],
+        [
+          50,
+          50,
+          false,
+          true,
+          2,
+          4.0,
+          20
+        ],
+        [
+          100,
+          100,
+          false,
+          true,
+          2,
+          2.0,
+          45
+        ]
+      ]
+    },
+    "process_peak_native_units": 561184768
+  },
+  "viewer": {
+    "revision": "fa0d18e15f5ecc8f4a66a978c4b8d9ee52aa63d1",
+    "python": "3.13.17",
+    "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "timings": {
+      "all_annotations": {
+        "median_ms": 24.36,
+        "p90_ms": 38.652,
+        "peak_python_bytes": 4319546
+      },
+      "marked_proof": {
+        "median_ms": 24.303,
+        "p90_ms": 37.612,
+        "peak_python_bytes": 4323306
+      }
+    },
+    "process_peak_native_units": 560807936
+  },
+  "browser": {
+    "chromium": "153.0.8010.12",
+    "n": 30,
+    "median_ms": 79.266,
+    "p90_ms": 81.507
+  }
+}

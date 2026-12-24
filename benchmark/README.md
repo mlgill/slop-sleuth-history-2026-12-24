@@ -1,5 +1,7 @@
 # Slop Sleuth on public-domain newspapers
 
+For the separate comparison of editorial findings, audience profiles, offsets and reader costs, see the [editing benchmark](edits/README.md).
+
 We measured both projects on December 24, 2026. Eric W. Tramel designed the [newspaper benchmark](https://github.com/eric-tramel/slop-guard/pull/90) and [per-rule timing experiment](https://github.com/eric-tramel/slop-guard/blob/7ef2113c52f1b4765287f90ac0741b2051d66fcb/benchmark/compute-time.py). The [MIT license](../LICENSE) covers his code. All figures here come from [new measurements](results/).
 
 ## Scores
