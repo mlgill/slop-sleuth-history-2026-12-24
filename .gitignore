@@ -10,8 +10,13 @@ dist/
 build/
 site/
 .eggs/
+.coverage
 benchmark/shards/
 benchmark/output/*.csv
 benchmark/output/*.json
 RELEASE_NOTES_*.md
 .DS_Store
+.zsh_state_devcontainer/
+.bash_history_devcontainer
+.claude/plans/
+pr_body.md

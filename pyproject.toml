@@ -64,6 +64,13 @@ docs = [
 exclude = [
   "benchmark",
   "benchmark/**",
+  ".claude",
+  ".claude/**",
+  ".codex",
+  ".codex/**",
+  ".devcontainer",
+  ".devcontainer/**",
+  ".git",
   ".hf-cache",
   ".hf-cache/**",
   ".mplconfig",
@@ -72,6 +79,10 @@ exclude = [
   ".uv-cache/**",
   ".venv*",
   ".venv*/**",
+  ".zsh_state_devcontainer",
+  ".zsh_state_devcontainer/**",
+  ".bash_history_devcontainer",
+  "pr_body.md",
 ]
 
 [tool.hatch.build.targets.wheel]
