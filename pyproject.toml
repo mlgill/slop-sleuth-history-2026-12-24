@@ -13,7 +13,9 @@ dependencies = [
   "typing-extensions==4.15.0; python_version < '3.12'",
 ]
 license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
 authors = [
+  { name = "Michelle Gill" },
   { name = "Eric Tramel" },
 ]
 classifiers = [
@@ -34,7 +36,11 @@ Homepage = "https://github.com/mlgill/slop-sleuth"
 Repository = "https://github.com/mlgill/slop-sleuth"
 Issues = "https://github.com/mlgill/slop-sleuth/issues"
 
+[project.optional-dependencies]
+viz = ["orjson>=3.11.5,<4"]
+
 [project.scripts]
+slop-sleuth-marked = "slop_sleuth_reader.marked:main"
 slop-sleuth = "slop_guard.apps.cli:main"
 slop-guard = "slop_guard.apps.mcp:main"
 sg = "slop_guard.apps.cli:main"
@@ -42,6 +48,7 @@ sg-fit = "slop_guard.apps.fit:main"
 sg-hook = "slop_guard.apps.hook:main"
 
 [dependency-groups]
+viewer-test = ["playwright==1.63.0"]
 dev = [
   "pytest==9.0.2",
   "pytest-cov==7.1.0",
@@ -68,7 +75,7 @@ exclude = [
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/slop_guard"]
+packages = ["src/slop_guard", "src/slop_sleuth_reader"]
 
 [tool.hatch.version]
 source = "vcs"
@@ -101,4 +108,4 @@ ignore = ["E501"]
 select = ["E", "F", "I", "UP"]
 
 [tool.ty.src]
-include = ["src", "tests"]
+include = ["src/slop_guard", "tests"]

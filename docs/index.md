@@ -16,7 +16,7 @@ Run the CLI once with `uvx`:
 uvx --from git+https://github.com/mlgill/slop-sleuth@main sg README.md
 ```
 
-That command selects this fork in a temporary environment, lints the file, and prints a compact score line. When you need the exact matches and rewrite guidance, rerun it with `-v`:
+That command selects Slop Sleuth in a temporary environment, lints the file, and prints a compact score line. When you need the exact matches and rewrite guidance, rerun it with `-v`:
 
 ```bash
 uvx --from git+https://github.com/mlgill/slop-sleuth@main sg -v README.md

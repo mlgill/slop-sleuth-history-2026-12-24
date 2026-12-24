@@ -12,7 +12,7 @@ Slop Sleuth works as a command-line linter and as an MCP server for coding agent
 uvx --from git+https://github.com/mlgill/slop-sleuth@main sg README.md
 ```
 
-That command selects the `mlgill/slop-sleuth` fork, runs the linter, and exits without installing a long-lived tool. Install this fork from Git. It has no PyPI release. Replace `@main` with a full commit SHA for a fixed revision.
+That command selects `mlgill/slop-sleuth`, runs the linter, and exits without installing a long-lived tool. Install Slop Sleuth from Git. It has no PyPI release. Replace `@main` with a full commit SHA for a fixed revision.
 
 ## Install the CLI
 
@@ -24,7 +24,7 @@ uv tool install --from git+https://github.com/mlgill/slop-sleuth@main slop-sleut
 sg README.md
 ```
 
-You can pin a specific fork revision when reproducibility matters:
+You can pin a specific revision when reproducibility matters:
 
 ```bash
 uv tool install --from 'git+https://github.com/mlgill/slop-sleuth@<full-commit-sha>' slop-sleuth
