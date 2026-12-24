@@ -324,13 +324,31 @@ def test_theme_survives_relaunch_without_losing_edits_or_saving_draft(
             editor = page.get_by_label("Edit draft")
             editor.fill("Unsaved text")
             expect(theme).to_have_value("system")
-            light = root.evaluate("e => getComputedStyle(e).backgroundColor")
+            light = "rgb(250, 251, 249)"
+            dark = "rgb(45, 43, 37)"
+            expect(root).to_have_css("background-color", light)
             page.emulate_media(color_scheme="dark")
-            expect(root).not_to_have_css("background-color", light)
+            expect(root).to_have_css("background-color", dark)
+            with page.expect_response("**/theme") as saved:
+                theme.select_option("dark")
+            assert saved.value.ok
+            page.emulate_media(color_scheme="light")
+            expect(root).to_have_css("background-color", dark)
+            expect(page.locator("article")).to_have_css(
+                "background-color", "rgb(49, 48, 43)"
+            )
+            page.emulate_media(color_scheme="dark")
             with page.expect_response("**/theme") as saved:
                 theme.select_option("light")
             assert saved.value.ok
             expect(root).to_have_css("background-color", light)
+            # Allow either keyword order for the opt-out from automatic darkening.
+            scheme = root.evaluate("e => getComputedStyle(e).colorScheme")
+            assert "only" in scheme.split()
+            expect(root).to_have_css("color", "rgb(35, 55, 50)")
+            expect(page.locator("article")).to_have_css(
+                "background-color", "rgb(255, 255, 255)"
+            )
             expect(editor).to_have_value("Unsaved text")
             assert draft.read_text() == original
             page.reload()
