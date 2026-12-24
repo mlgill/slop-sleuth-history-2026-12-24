@@ -135,10 +135,15 @@ function renderFindings(points, findings, paragraphs, parts) {
   const cards = [];
   const list = $("findings");
   list.replaceChildren();
-  const sections = paragraphs.map((item, id) => {
+  let number = 0;
+  const sections = paragraphs.map(item => {
     const section = document.createElement("section");
     const heading = node("h4", "");
-    const button = paragraphButton(item, id);
+    const title = item.kind === "Paragraph" ? "Paragraph " + (++number) : item.kind;
+    const button = paragraphButton(item, title);
+    const label = item.kind === "Paragraph" ? title : title + " · " + excerpt(item);
+    button.setAttribute("aria-label", "Show " + label + " in draft. " + [...button.children].slice(1).map(e => e.textContent).join(". "));
+    section.dataset.label = label;
     button.onclick = () => selectRanges(parts, [item]);
     heading.append(button);
     section.append(heading);
@@ -174,7 +179,7 @@ function renderFindings(points, findings, paragraphs, parts) {
       const {rule, penalty, advice, start, end} = findings[id];
       const located = start !== null && start < end;
       const card = document.createElement(located ? "button" : "div");
-      const label = rule === "paragraph_cv" ? "paragraph CV" : rule.replaceAll("_", " ");
+      const label = rule === "paragraph_cv" ? "Paragraph length variation" : humanize(rule);
       card.append(node("strong", label + " · " + penalty));
       if (section === documentWide) card.append(wide.get(rule) + " ");
       if (located) {
@@ -186,27 +191,35 @@ function renderFindings(points, findings, paragraphs, parts) {
       cards[id] = card;
     }
   }
+  function disclose(section, label) {
+    const box = node("details", "");
+    const count = section.querySelectorAll("strong").length;
+    const summary = node("summary", label);
+    summary.append(node("small", count + (count === 1 ? " finding" : " findings")));
+    box.append(summary, section);
+    list.append(box);
+  }
   function extra(section, title, explanation) {
     if (!section.childElementCount) return;
-    section.prepend(node("h4", title), node("p", explanation));
-    list.append(section);
+    section.prepend(node("p", explanation));
+    disclose(section, title);
   }
   extra(documentWide, "Document-wide", "These checks measure patterns across the draft. No single passage accounts for them.");
   extra(uncertain, "No exact location", "The analyzer supplied no verified text range for these findings.");
   const other = node("details", "");
-  other.append(node("summary", "Paragraphs without a match"));
+  other.append(node("summary", "Blocks without a match"));
   for (const section of sections) {
-    if (section.childElementCount > 1) list.append(section);
+    if (section.childElementCount > 1) disclose(section, section.dataset.label);
     else other.append(section);
   }
-  extra(outside, "Other passages", "These matches start outside the numbered paragraphs.");
+  extra(outside, "Other passages", "These matches start outside the identified blocks.");
   if (other.childElementCount > 1) list.append(other);
   return cards;
 }
 
-function paragraphButton({penalty, density, word_count}, id) {
+function paragraphButton({penalty, density, word_count}, title) {
   const bar = document.createElement("button");
-  const number = node("b", "Paragraph " + (id + 1));
+  const number = node("b", title);
   const raw = node("span", "Penalty points: " + penalty);
   const rate = node("span", density === null ? "Fewer than 20 words*" : "Per 100 words: " + density.toFixed(1));
   if (density === null) bar.setAttribute("aria-describedby", "threshold");
@@ -216,7 +229,7 @@ function paragraphButton({penalty, density, word_count}, id) {
 }
 
 // Slice in Unicode code points. Split at every edge so an overlap never loses a finding.
-function annotate(text, {findings, paragraphs}) {
+function annotate(text, findings, paragraphs) {
   const points = Array.from(text);
   const events = new Map();
   function edge(at) {
@@ -255,8 +268,9 @@ function annotate(text, {findings, paragraphs}) {
       part.setAttribute("role", "button");
       part.onclick = () => {
         const card = cards[ids[next++ % ids.length]];
-        const group = card.closest("details");
-        if (group) group.open = true;
+        for (let group = card.closest("details"); group; group = group.parentElement.closest("details")) {
+          group.open = true;
+        }
         clearSelection();
         card.classList.add("selected");
         jump(card);
@@ -272,27 +286,73 @@ function annotate(text, {findings, paragraphs}) {
   }
 }
 
+function humanize(id) {
+  return id.replace(/[_-]+/g, " ").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/^./, c => c.toUpperCase());
+}
+
+function profile(report, saved) {
+  const labels = new Map([
+    ["professional-email", "Professional email"], ["casual", "Casual"],
+    ["leadership-update", "Leadership update"], ["default", "Default"],
+    ["all", "All rules"], ["writing_quality", "Writing quality"]
+  ]);
+  $("profile").textContent = "Profile: " + (labels.get(report.preset) ?? "Custom");
+  const body = $("guidance");
+  body.replaceChildren();
+  if (saved) {
+    const list = node("ul", "");
+    list.append(...saved.summary.map(text => node("li", text)));
+    body.append(node("h4", "Style guidance (not scored)"),
+      node("p", "This preset gives every draft the same advice. It does not assess this draft."), list);
+  }
+  const reviews = report.review_requirements;
+  if (!saved && !reviews.length) {
+    body.append(node("p", "No style rubric is available for this profile."));
+    return;
+  }
+  if (!saved) body.append(node("h4", "Style guidance (not scored)"));
+  function rubric(title, instructions) {
+    const box = node("details", "");
+    box.append(node("summary", title), ...instructions.map(text => node("p", text)));
+    body.append(box);
+  }
+  if (saved) rubric("Full rubric", saved.rubric);
+  for (const review of reviews) {
+    if (saved && review.rule === "substantial_prose_style") continue;
+    rubric(humanize(review.rule), [review.reason, ...review.criteria.map(item => item.instruction)]);
+  }
+}
+
 function render(snapshot) {
   const {text, report, signal} = snapshot;
-  annotate(text, report);
+  annotate(text, report.findings, snapshot.blocks);
   $("words").textContent = report.word_count + (report.word_count === 1 ? " word" : " words");
-  $("profile").textContent = "Profile · " + report.preset;
+  profile(report, snapshot.guidance);
   const raw = report.findings.reduce((sum, item) => sum + Math.abs(item.penalty), 0);
   $("points").textContent = report.skipped ? "Skipped" : raw;
-  $("rate").textContent = report.skipped ? "Skipped" : report.word_count < 20
-    ? "Fewer than 20 words*" : (100 * raw / report.word_count).toFixed(1);
+  const rate = report.word_count < 20 ? null : (100 * raw / report.word_count).toFixed(1);
+  $("rate").textContent = report.skipped ? "Skipped" : rate ?? "Fewer than 20 words*";
   $("threshold").hidden = (report.skipped || report.word_count >= 20) &&
-    report.paragraphs.every(item => item.density !== null);
+    snapshot.blocks.every(item => item.density !== null);
   $("score").textContent = report.skipped ? "Skipped" : report.score + "/100";
   $("count").textContent = "Findings · " + report.findings.length;
   $("signal").hidden = signal === null;
   $("signal").replaceChildren(node("h3", "Experimental model"), node("p", signal));
-  $("review").replaceChildren(...report.review_requirements.map(review => {
-    const box = node("details", "");
-    box.append(node("summary", "Pending review · " + review.rule), node("p", review.reason),
-      ...review.criteria.map(item => node("p", item.instruction)));
-    return box;
-  }));
+  dot("score", snapshot.band, "Rule score: " + snapshot.band);
+  dot("points", raw ? "light" : "clean", raw ? "Penalties present" : "No penalties");
+  if (rate !== null) {
+    dot("rate", Number(rate) === 0 ? "clean" : Number(rate) < 10 ? "light" : "heavy",
+      Number(rate) === 0 ? "No penalties" : Number(rate) < 10 ? "Below 10 points per 100 words" : "At least 10 points per 100 words");
+  } else dot("rate", "neutral", "Rate unavailable");
+
+  function dot(id, band, label) {
+    const icon = node("span", "");
+    icon.className = "dot " + (report.skipped ? "neutral" : band);
+    icon.setAttribute("role", "img");
+    icon.title = report.skipped ? "Scoring skipped" : label;
+    icon.setAttribute("aria-label", icon.title);
+    $(id).prepend(icon);
+  }
   current = snapshot;
   document.querySelector("main").hidden = false;
   editing(false);
@@ -311,7 +371,8 @@ function editing(enabled) {
 
 function showMode() {
   const enabled = !editor.hidden;
-  $("mode").textContent = enabled ? "Editing draft" : current.watch ? "Live updates from source" : "Snapshot";
+  const prefix = enabled ? "Editing: " : current.watch ? "Live updates from: " : "Snapshot of: ";
+  $("mode").replaceChildren(prefix, node("bdi", current.basename));
   status(enabled ? "No autosave" : current.edit ? "Ready to edit" : "Read only");
 }
 

@@ -15,8 +15,11 @@ from typing import Any
 import orjson
 
 from slop_guard.annotations import annotate
+from slop_guard.config import DEFAULT_HYPERPARAMETERS
+from slop_guard.scoring import band_for_score
 
 from .document import LIMIT, Conflict, open_document
+from .presentation import blocks, guidance
 
 ASSETS = {
     "/": ("index.html", "text/html"),
@@ -171,6 +174,10 @@ def session(
                 payload = dict(
                     text=current.text,
                     report=report,
+                    basename=document.name,
+                    blocks=blocks(current.text, report),
+                    band=band_for_score(report["score"], DEFAULT_HYPERPARAMETERS),
+                    guidance=guidance(preset),
                     watch=watch,
                     edit=editable,
                     signal=signal,

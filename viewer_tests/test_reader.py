@@ -39,7 +39,7 @@ def test_watch_edit_conflict_and_exact_text(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Verify the real reader updates and protects competing edits."""
-    draft = tmp_path.resolve() / "draft.md"
+    draft = tmp_path.resolve() / "Draft & <b> #1 🔍.md"
     draft.write_bytes(Path("examples/ferry.md").read_bytes())
     model = draft.with_name("rank.json")
     model.write_bytes(b'{"weights":{"ferry":3},"threshold":2}')
@@ -69,7 +69,9 @@ def test_watch_edit_conflict_and_exact_text(
             page.goto(url)
             source = page.locator("#source")
             expect(source).to_contain_text("missing ferry")
-            expect(page.locator("#mode")).to_have_text("Live updates from source")
+            expect(page.locator("#mode")).to_have_text(
+                f"Live updates from: {draft.name}"
+            )
             assert not page_file.parent.exists()
             assert urlsplit(page.url).hostname == "127.0.0.1" and "#" not in page.url
             signal = page.locator("#signal")
@@ -82,7 +84,9 @@ def test_watch_edit_conflict_and_exact_text(
             expect(page.locator("#mode")).to_have_text("Updates interrupted")
             replacement.rename(draft)
             expect(page.get_by_role("status")).to_have_text("Ready to edit")
-            expect(page.locator("#mode")).to_have_text("Live updates from source")
+            expect(page.locator("#mode")).to_have_text(
+                f"Live updates from: {draft.name}"
+            )
             draft.chmod(0o400)
             expect(page.get_by_role("button", name="Edit", exact=True)).to_be_hidden()
             replacement.write_bytes(second.encode())
@@ -106,7 +110,7 @@ def test_watch_edit_conflict_and_exact_text(
             )
             editor = page.get_by_label("Edit draft")
             page.get_by_role("button", name="Edit", exact=True).click()
-            expect(page.locator("#mode")).to_have_text("Editing draft")
+            expect(page.locator("#mode")).to_have_text(f"Editing: {draft.name}")
             editor.fill(editor.input_value() + "New line.\n")
             assert draft.read_bytes() == second.encode()
             page.get_by_role("button", name="Save").click()
@@ -198,9 +202,10 @@ def test_grouped_rules_keep_exact_jumps_counts_and_short_penalties(
     """Readers can inspect adjoining words, an overlap and a document-wide penalty."""
     draft = tmp_path.resolve() / "review.md"
     text = (
-        "🔍 cafe\u0301 holistic seamless paradigm shift.\n\nCrucial.\n\n"
+        "# Crucial news\n🔍 cafe\u0301 holistic seamless paradigm shift.\n\nCrucial.\n\n"
         "The ferry returned to the pier at noon on Monday and the crew carried "
-        "the last crate to the station.\n\nGo! Wait! Again! Now! Yes!"
+        "the last crate to the station.\n\nGo! Wait! Again! Now! Yes!\n\n"
+        "Crucial update\n===\n- Crucial\n\n| Plan |\n| --- |\n| Crucial |\n\nCrucial change."
     )
     draft.write_text(text)
     report = annotate(text, preset="all")
@@ -212,36 +217,47 @@ def test_grouped_rules_keep_exact_jumps_counts_and_short_penalties(
         page = browser.new_page(viewport={"width": 320, "height": 800})
         page.goto(url)
         expect(page.locator("#score")).to_have_text(f"{report['score']}/100")
-        expect(page.locator("#mode")).to_have_text("Snapshot")
+        expect(page.locator("#mode")).to_have_text("Snapshot of: review.md")
         raw = sum(abs(item["penalty"]) for item in report["findings"])
         expect(page.locator("#points")).to_have_text(str(raw))
         expect(page.locator("#rate")).to_have_text(
             f"{100 * raw / report['word_count']:.1f}"
         )
         expect(page.locator("#count")).to_contain_text(str(len(report["findings"])))
+        expect(page.locator("#profile")).to_have_text("Profile: All rules")
+        expect(page.locator("aside details[open]")).to_have_count(0)
+        summaries = page.locator("#findings > details > summary")
+        expect(summaries.filter(has_text="Heading")).to_have_count(2)
+        for label in ("Paragraph 1", "List", "Table", "Paragraph 5"):
+            expect(summaries.filter(has_text=label)).to_have_count(1)
+        summaries.filter(has_text="Heading").first.press("Space")
+        page.get_by_role("button", name="Show Heading").click()
+        expect(page.locator("#source .selected")).to_have_text("# Crucial news")
+        summaries.filter(has_text="Paragraph 2").press("Enter")
         headings = page.locator("#findings h4 button")
         short = headings.filter(has_text="Paragraph 2")
         expect(short).to_contain_text("Penalty points: 2")
         expect(short).to_contain_text("Fewer than 20 words*")
         expect(page.locator("#threshold")).to_be_visible()
-        page.locator("#findings > details > summary").press("Enter")
+        summaries.filter(has_text="without a match").press("Enter")
         clean = headings.filter(has_text="Paragraph 3")
         expect(clean).to_contain_text("Per 100 words: 0.0")
         clean.press("Enter")
         expect(page.locator("#source .selected")).to_have_text(text.split("\n\n")[2])
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-        wide = page.locator("section", has_text="Document-wide")
-        expect(wide).to_contain_text("exclamation density")
+        wide = page.locator("#findings > details", has_text="Document-wide")
+        wide.locator("summary").press("Space")
+        expect(wide).to_contain_text("Exclamation density")
         expect(
-            page.locator("#findings section > button", has_text="Crucial")
+            page.locator("#findings > details", has_text="Paragraph 2").locator("q")
         ).to_be_visible()
         overlap = page.locator("mark", has_text="paradigm")
         overlap.press("Enter")
         group = page.locator("#findings section details[open]")
         expect(group.locator("q")).to_have_count(4)
-        expect(group.locator(".selected")).to_contain_text("slop word")
+        expect(group.locator(".selected")).to_contain_text("Slop word")
         overlap.click()
-        expect(group.locator(".selected")).to_contain_text("cliche phrase")
+        expect(group.locator(".selected")).to_contain_text("Cliche phrase")
         group.locator(".selected").click()
         selected = page.locator("#source .selected")
         assert "".join(selected.all_text_contents()) == "paradigm shift"
