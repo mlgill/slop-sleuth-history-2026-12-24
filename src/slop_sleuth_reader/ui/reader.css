@@ -99,3 +99,4 @@ header > div{min-width:0;max-width:100%}
 #findings section{padding:0 10px}
 #findings details[open] > summary{margin-bottom:8px}
 #findings section > button{border-radius:8px}
+#guidance h3{font:inherit;font-weight:700;letter-spacing:normal;text-transform:none;margin:8px 0}

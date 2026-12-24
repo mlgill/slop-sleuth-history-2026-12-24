@@ -205,7 +205,8 @@ def test_grouped_rules_keep_exact_jumps_counts_and_short_penalties(
         "# Crucial news\n🔍 cafe\u0301 holistic seamless paradigm shift.\n\nCrucial.\n\n"
         "The ferry returned to the pier at noon on Monday and the crew carried "
         "the last crate to the station.\n\nGo! Wait! Again! Now! Yes!\n\n"
-        "Crucial update\n===\n- Crucial\n\n| Plan |\n| --- |\n| Crucial |\n\nCrucial change."
+        "Crucial update\n===\n- Crucial\n\n| Plan |\n| --- |\n| Crucial |\n\n"
+        "```sh\n# Crucial\n```\n\n~~~sh\n\n# Crucial\nmake\n~~~\n\nCrucial change."
     )
     draft.write_text(text)
     report = annotate(text, preset="all")
@@ -276,14 +277,27 @@ def test_theme_survives_relaunch_without_losing_edits_or_saving_draft(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     draft = tmp_path.resolve() / "theme.md"
-    draft.write_text("Original")
+    original = "The boat returned to the pier. " * 10
+    draft.write_text(original)
     with sync_playwright() as pw, pw.chromium.launch() as browser:
         monkeypatch.setenv("HOME", str(tmp_path.resolve()))
         page = browser.new_page(color_scheme="light")
         theme = page.get_by_role("combobox", name="Theme")
         root = page.locator("html")
-        with session(draft, watch=True, edit=True, preset="all", model=None) as url:
+        with session(
+            draft, watch=True, edit=True, preset="professional-email", model=None
+        ) as url:
             page.goto(url)
+            expect(page.locator("#profile")).to_have_text("Profile: Professional email")
+            page.locator("#profile").press("Enter")
+            expect(page.locator("#guidance li")).to_have_count(6)
+            expect(page.locator("#guidance")).to_contain_text(
+                "Pending contextual review"
+            )
+            page.get_by_text("Full rubric").press("Space")
+            expect(page.locator("#guidance details p").last).to_contain_text(
+                "recipient"
+            )
             page.locator("#edit").click()
             editor = page.get_by_label("Edit draft")
             editor.fill("Unsaved text")
@@ -296,10 +310,11 @@ def test_theme_survives_relaunch_without_losing_edits_or_saving_draft(
             assert saved.value.ok
             expect(root).to_have_css("background-color", light)
             expect(editor).to_have_value("Unsaved text")
-            assert draft.read_text() == "Original"
+            assert draft.read_text() == original
             page.reload()
             expect(theme).to_have_value("light")
             expect(page.locator("main")).to_be_hidden()
+        draft.write_text("Original")
         with session(draft, watch=True, edit=False, preset="all", model=None) as url:
             page.goto(url)
             expect(page.locator("#source")).to_have_text("Original")

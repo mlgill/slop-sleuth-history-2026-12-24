@@ -36,44 +36,62 @@ def guidance(preset: str) -> dict[str, list[str]] | None:
     return None
 
 
-def _ranges(text: str, start: int, end: int) -> Iterator[tuple[str, int, int]]:
-    """Split one blank-delimited span at common top-level Markdown boundaries."""
-    lines = list(re.compile(r"[^\r\n]+").finditer(text, start, end))
-    kind = "Paragraph"
-    first = start
-    for i, line in enumerate(lines):
-        value = line[0]
-        if re.match(r"^\ufeff? {0,3}#{1,6}(?:[ \t]|$)", value):
-            new = "Heading"
-        elif re.match(r"^ {0,3}(?:[-+*]|\d{1,9}[.)])[ \t]+", value):
-            new = "List"
-        elif re.match(r"^ {0,3}>", value):
-            new = "Quote"
-        elif "|" in value and (
-            kind == "Table"
-            or i + 1 < len(lines)
-            and "|" in lines[i + 1][0]
-            and re.fullmatch(
-                r"\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)*\|?", lines[i + 1][0].strip()
-            )
-        ):
-            new = "Table"
-        elif (
-            i and kind == "Paragraph" and re.fullmatch(r" {0,3}(?:=+|-+)[ \t]*", value)
-        ):
-            kind = "Heading"
-            continue
-        elif re.fullmatch(r" {0,3}(?:-{3,}|\*{3,}|_{3,})[ \t]*", value):
-            new = "Divider"
-        elif kind == "List" and value.startswith((" ", "\t")):
-            new = "List"
-        else:
-            new = "Paragraph"
-        if i and (kind != new or new == "Heading"):
-            yield kind, first, lines[i - 1].end()
-            first = line.start()
-        kind = new
-    yield kind, first, end
+def _ranges(
+    text: str, paragraphs: list[dict[str, Any]]
+) -> Iterator[tuple[str, int, int]]:
+    """Split analyzer spans at common top-level Markdown boundaries."""
+    # Paired backtick fences are normally absent from the analyzer spans.
+    # Tilde fences can still contain findings and cross blank lines.
+    fence = ""
+    for paragraph in paragraphs:
+        start, end = paragraph["start"], paragraph["end"]
+        lines = list(re.compile(r"[^\r\n]+").finditer(text, start, end))
+        kind = "Paragraph"
+        first = start
+        for i, line in enumerate(lines):
+            value = line[0]
+            if fence:
+                new = "Code"
+                if value.strip().startswith(fence) and not value.strip().strip(
+                    fence[0]
+                ):
+                    fence = ""
+            elif opening := re.match(r"^ {0,3}(~{3,}|`{3,})", value):
+                fence = opening[1]
+                new = "Code"
+            elif re.match(r"^\ufeff? {0,3}#{1,6}(?:[ \t]|$)", value):
+                new = "Heading"
+            elif re.match(r"^ {0,3}(?:[-+*]|\d{1,9}[.)])[ \t]+", value):
+                new = "List"
+            elif re.match(r"^ {0,3}>", value):
+                new = "Quote"
+            elif "|" in value and (
+                kind == "Table"
+                or i + 1 < len(lines)
+                and "|" in lines[i + 1][0]
+                and re.fullmatch(
+                    r"\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)*\|?", lines[i + 1][0].strip()
+                )
+            ):
+                new = "Table"
+            elif (
+                i
+                and kind == "Paragraph"
+                and re.fullmatch(r" {0,3}(?:=+|-+)[ \t]*", value)
+            ):
+                kind = "Heading"
+                continue
+            elif re.fullmatch(r" {0,3}(?:-{3,}|\*{3,}|_{3,})[ \t]*", value):
+                new = "Divider"
+            elif kind == "List" and value.startswith((" ", "\t")):
+                new = "List"
+            else:
+                new = "Paragraph"
+            if i and (kind != new or new == "Heading"):
+                yield kind, first, lines[i - 1].end()
+                first = line.start()
+            kind = new
+        yield kind, first, end
 
 
 def blocks(text: str, report: dict[str, Any]) -> list[dict[str, Any]]:
@@ -90,22 +108,21 @@ def blocks(text: str, report: dict[str, Any]) -> list[dict[str, Any]]:
     )
     result = []
     index = 0
-    for paragraph in report["paragraphs"]:
-        for kind, start, end in _ranges(text, paragraph["start"], paragraph["end"]):
-            words = word_count(prose[start:end])
-            penalty = 0
-            while index < len(hits) and hits[index][0] < end:
-                if hits[index][0] >= start:
-                    penalty += hits[index][1]
-                index += 1
-            result.append(
-                dict(
-                    kind=kind,
-                    start=start,
-                    end=end,
-                    word_count=words,
-                    penalty=penalty,
-                    density=round(100 * penalty / words, 2) if words >= 20 else None,
-                )
+    for kind, start, end in _ranges(text, report["paragraphs"]):
+        words = word_count(prose[start:end])
+        penalty = 0
+        while index < len(hits) and hits[index][0] < end:
+            if hits[index][0] >= start:
+                penalty += hits[index][1]
+            index += 1
+        result.append(
+            dict(
+                kind=kind,
+                start=start,
+                end=end,
+                word_count=words,
+                penalty=penalty,
+                density=round(100 * penalty / words, 2) if words >= 20 else None,
             )
+        )
     return result

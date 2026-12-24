@@ -210,7 +210,10 @@ function renderFindings(points, findings, paragraphs, parts) {
   other.append(node("summary", "Blocks without a match"));
   for (const section of sections) {
     if (section.childElementCount > 1) disclose(section, section.dataset.label);
-    else other.append(section);
+    else {
+      section.querySelector("b").textContent = section.dataset.label;
+      other.append(section);
+    }
   }
   extra(outside, "Other passages", "These matches start outside the identified blocks.");
   if (other.childElementCount > 1) list.append(other);
@@ -302,7 +305,7 @@ function profile(report, saved) {
   if (saved) {
     const list = node("ul", "");
     list.append(...saved.summary.map(text => node("li", text)));
-    body.append(node("h4", "Style guidance (not scored)"),
+    body.append(node("h3", "Style guidance (not scored)"),
       node("p", "This preset gives every draft the same advice. It does not assess this draft."), list);
   }
   const reviews = report.review_requirements;
@@ -310,17 +313,23 @@ function profile(report, saved) {
     body.append(node("p", "No style rubric is available for this profile."));
     return;
   }
-  if (!saved) body.append(node("h4", "Style guidance (not scored)"));
+  if (!saved) body.append(node("h3", "Style guidance (not scored)"));
   function rubric(title, instructions) {
     const box = node("details", "");
     box.append(node("summary", title), ...instructions.map(text => node("p", text)));
     body.append(box);
   }
-  if (saved) rubric("Full rubric", saved.rubric);
+
   for (const review of reviews) {
-    if (saved && review.rule === "substantial_prose_style") continue;
+    if (saved && review.rule === "substantial_prose_style" &&
+        review.criteria.length === saved.rubric.length &&
+        review.criteria.every((item, i) => item.instruction === saved.rubric[i])) {
+      body.append(node("p", review.reason));
+      continue;
+    }
     rubric(humanize(review.rule), [review.reason, ...review.criteria.map(item => item.instruction)]);
   }
+  if (saved) rubric("Full rubric", saved.rubric);
 }
 
 function render(snapshot) {
