@@ -1,6 +1,6 @@
 # Slop Sleuth reader
 
-Review a local Markdown draft in your browser. Click an underline for advice, or choose a finding to jump back to the passage. A double line means several rules overlap. Click again to cycle through them. Expand a passage to see each rule, penalty and exact jump target. The reader groups overlaps and nearby related wording within a paragraph without highlighting the gaps. Findings without a reliable location stay in the sidebar.
+Review a local Markdown draft in your browser. Click an underline for advice, or choose a finding to jump back to the passage. A double line means several rules overlap. Click again to cycle through them. Expand a block to see its findings. Each finding selects its own range even where underlines overlap. Findings without a reliable location stay in the sidebar.
 
 ## Install from source
 
@@ -27,11 +27,11 @@ Choose **System**, **Light** or **Dark** in the header. System follows live OS c
 
 **Overall** shows the analyzer’s rule score for the whole draft. Higher is better. Raw penalty points add the magnitudes of all findings, including document-wide checks and findings without an exact location. The raw rate divides those points by the draft word count and multiplies by 100. Lower is better for both. The score uses the analyzer’s own weighting. The reader omits rates below 20 words because they vary too much in short passages.
 
-Expand a group and choose its word count and penalty summary to jump to the source. Only body paragraphs get numbers. The reader recognizes common top-level Markdown headings (including underlined titles), lists, quotes and pipe tables. Nested or ambiguous markup can group differently from a Markdown renderer. Each block counts penalties that start there. Expand a related group and choose **Show together** to see just the matching words, or choose one finding for its exact range. Blocks without matches appear at the end of the list. These display groups leave the analyzer’s original ranges and score intact.
+Each colored summary shows the word count, penalty points and rate. Open it to see the findings. Blocks stay in draft order, including those with no matches. Headings, paragraphs, lists, quotes and pipe tables each have their own numbering. Nested or ambiguous markup can group differently from a Markdown renderer. Each block counts penalties that start there. These display groups leave the analyzer’s original ranges and score intact.
 
 The score dot follows the analyzer’s bands (green for clean, amber for light or moderate, red for heavy or saturated). Raw points use green for zero and amber for any penalty. The rate uses green for zero, amber below 10 and red from 10 points per 100 words. Gray indicates an unavailable value. Each dot has a text description.
 
-Expand **Profile** for the saved style guidance and full rubric when available. Audience presets use the same guidance for every draft, even below the threshold for requesting human review. These prompts do not affect the score. The header shows the file name and whether the reader is watching, showing a snapshot or editing.
+When a profile has saved guidance, its summary appears below the profile name. Open **Full rubric** to read the criteria. Audience presets use the same guidance for every draft, even below the threshold for requesting human review. These prompts do not affect the score. The header shows the file name and whether the reader is watching, showing a snapshot or editing.
 
 The reader checks the exact UTF-8 revision and slices by Unicode code point. Markdown, code and embedded HTML remain literal text. Backtick spans and paired HTML code and pre tags have exclusion ranges. Tilde fences can receive marks. See [optional integrations](integrations.md) for Marked and the separate local model signal.
 
