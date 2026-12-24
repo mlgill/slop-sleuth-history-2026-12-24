@@ -18,7 +18,6 @@ h3{font-size:.73rem;margin:24px 0 12px;text-transform:uppercase;letter-spacing:.
 dl{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;font-size:.93rem}
 dd{margin:0;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;max-width:10em}
 aside dt small,#band{margin:0}
-h4{margin:8px 0}
 .controls{margin-left:auto;flex-wrap:wrap}
 #status{font-size:.93rem;color:light-dark(#276657,#8bdfc5);font-weight:600}
 #status.warn{color:light-dark(#ad3e22,#ffa991)}
@@ -40,14 +39,10 @@ button:disabled{opacity:.5;cursor:wait}
 :focus-visible,.selected{outline:2px solid light-dark(#215849,#94edde);outline-offset:3px}
 #source .selected :focus{outline:none}
 #source .selected{outline-offset:1px;background:light-dark(#e8eee7,#2a3b37)}
-#source:has(.selected ~ .selected) .selected{outline-offset:0}
 #source .selected mark{background:light-dark(#f5cb70,#75551e)}
-#findings h4 button{display:grid;grid-template-columns:1fr auto;gap:4px 8px;padding:10px;font-variant-numeric:tabular-nums;border:1px solid transparent;font-size:.875rem}
-h4 button span:nth-child(even){text-align:right}
-h4 button b{font-size:.95rem}
-h4 .mild,mark{background:light-dark(#ffe7aa,#54431e)}
-h4 .hot,mark.layered{background:light-dark(#ffc9ad,#623629)}
-h4 .quiet{background:light-dark(#e8eee7,#2a3b37)}
+#findings .mild,mark{background:light-dark(#ffe7aa,#54431e)}
+#findings .hot,mark.layered{background:light-dark(#ffc9ad,#623629)}
+#findings .quiet{background:light-dark(#e8eee7,#2a3b37)}
 mark{color:inherit;border-bottom:2px solid light-dark(#905215,#ffcf69);cursor:pointer}
 mark.layered{border-bottom:3px double light-dark(#b33326,#ffab97)}
 #findings button,#findings div{display:block;font-size:.92rem;text-align:left;width:100%;margin-bottom:10px;line-height:1.5;padding:10px 12px;overflow-wrap:anywhere}
@@ -64,16 +59,22 @@ summary{cursor:pointer;font-weight:600;margin-top:18px}
   .controls{flex:auto;justify-content:space-between;gap:9px}
   h1{font-size:1.8rem}
 }
-#findings h4 button:hover{border-color:light-dark(#215849,#94edde)}
 #findings details{border:1px solid light-dark(#71887e,#829f95);border-radius:10px;margin-bottom:10px}
-#findings summary{overflow-wrap:anywhere;margin:0;padding:12px;color:light-dark(#284e45,#c8ece2);font-size:.92rem;line-height:1.5}
-#findings summary:hover{background:light-dark(#eef4ef,#29443d)}
-#findings summary span,#findings q{display:block;color:light-dark(#233732,#e7eee9);font-weight:400;margin-top:4px}
-#findings q{font-weight:600;margin-bottom:4px}
-#findings details > button{margin:0;border:0;border-radius:0;border-top:1px solid light-dark(#d8e2db,#51635d)}
+#findings summary{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 8px;margin:0;padding:10px;border-radius:9px;font-size:.875rem;line-height:1.5;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#findings summary::-webkit-details-marker{display:none}
+#findings summary::before{content:"";grid-row:1/3;border:5px solid transparent;border-left:7px solid currentColor;border-right:0}
+#findings details[open] summary::before{transform:rotate(90deg)}
+#findings summary:hover{box-shadow:inset 0 0 0 1px currentColor}
+#findings summary b{font-size:.95rem}
+#findings summary span{font-weight:400}
+#findings summary span:nth-child(even){text-align:right}
+#findings q{display:block;font-weight:600;margin:4px 0}
+#findings details > :is(button,div){margin:0;border:0;border-radius:0 0 9px 9px;border-top:1px solid light-dark(#d8e2db,#51635d)}
+#findings details > p{margin:8px 12px}
 @container (max-width:19rem){
-  #findings h4 button{grid-template-columns:1fr}
-  h4 button span:nth-child(even){text-align:left}
+  #findings summary{grid-template-columns:auto 1fr}
+  #findings summary::before{grid-row:1/5}
+  #findings summary span:nth-child(even){text-align:left}
   dd{max-width:7em}
 }
 @media(max-width:480px){
@@ -94,9 +95,4 @@ header > div{min-width:0;max-width:100%}
 #guidance ul{padding-left:20px}
 #guidance li{margin-bottom:6px}
 #guidance li:first-child{font-weight:600}
-#findings > details > summary{border-radius:10px}
-#findings > details > summary small{display:inline;font-weight:500;margin-left:6px;white-space:nowrap}
-#findings section{padding:0 10px}
-#findings details[open] > summary{margin-bottom:8px}
-#findings section > button{border-radius:8px}
 #guidance h3{font:inherit;font-weight:700;letter-spacing:normal;text-transform:none;margin:8px 0}

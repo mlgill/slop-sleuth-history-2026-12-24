@@ -57,60 +57,18 @@ function jump(target) {
   };
 }
 
-// Wrap each continuous run once. Inline outlines follow wrapping and resizing.
-function selectRanges(parts, ranges) {
+// The annotation edges split overlapping marks. Outline only this finding.
+function selectMatch(parts, {start, end}) {
   clearSelection();
-  let run, last;
-  // Passage members are ordered by start, even when one encloses another.
-  for (const {start, end} of ranges) {
-    if (last === undefined || start > last) {
-      run = node("span", "");
-      run.className = "run selected";
-      parts.get(start).before(run);
-      last = start;
-    }
-    if (end <= last) continue;
-    const stop = parts.get(end - 1);
-    const range = document.createRange();
-    range.setStartAfter(run);
-    range.setEndAfter(stop);
-    run.append(range.extractContents());
-    last = end;
-  }
-  jump(parts.get(ranges[0].start));
-}
-
-// Group for presentation only. Every jump still uses the original finding ID.
-const wording = new Set(["slop_word", "slop_phrase", "cliche_phrase", "pretentious_word",
-  "verbose_phrase", "redundant_pair", "ecstatic_adjective", "setup_resolution"]);
-
-function passages(points, findings, paragraphs) {
-  const groups = [];
-  const ordered = findings.map((item, id) => ({...item, id}))
-    .sort((a, b) => (a.start ?? Infinity) - (b.start ?? Infinity));
-  let p = 0;
-  for (const {id, start, end, rule} of ordered) {
-    if (start === null || start >= end) {
-      groups.push({ids: [id]});
-      continue;
-    }
-    while (p < paragraphs.length && paragraphs[p].end <= start) p++;
-    const within = paragraphs[p]?.start <= start && end <= paragraphs[p].end;
-    const last = groups.at(-1);
-    const family = wording.has(rule) ? "wording" : rule;
-    if (within && last?.within && last.paragraph === p && (
-      start < last.end ||
-      (family === last.family && start - last.end <= 32 &&
-        !/[.!?;。！？\r\n]/u.test(points.slice(last.end, start).join("")))
-    )) {
-      last.ids.push(id);
-      last.end = Math.max(end, last.end);
-      if (family !== last.family) last.family = null;
-    } else {
-      groups.push({ids: [id], end, family, paragraph: paragraphs[p]?.start <= start ? p : null, within});
-    }
-  }
-  return groups;
+  const first = parts.get(start);
+  const range = document.createRange();
+  range.setStartBefore(first);
+  range.setEndAfter(parts.get(end - 1));
+  const run = node("span", "");
+  run.className = "run selected";
+  run.append(range.extractContents());
+  range.insertNode(run);
+  jump(first);
 }
 
 // Only classify known aggregate checks. A missing range alone proves no scope.
@@ -135,93 +93,60 @@ function renderFindings(points, findings, paragraphs, parts) {
   const cards = [];
   const list = $("findings");
   list.replaceChildren();
-  let number = 0;
+  const counts = new Map();
   const sections = paragraphs.map(item => {
-    const section = document.createElement("section");
-    const heading = node("h4", "");
-    const title = item.kind === "Paragraph" ? "Paragraph " + (++number) : item.kind;
-    const button = paragraphButton(item, title);
-    const label = item.kind === "Paragraph" ? title : title + " · " + excerpt(item);
-    button.setAttribute("aria-label", "Show " + label + " in draft. " + [...button.children].slice(1).map(e => e.textContent).join(". "));
-    section.dataset.label = label;
-    button.onclick = () => selectRanges(parts, [item]);
-    heading.append(button);
-    section.append(heading);
-    return section;
-  });
-  const documentWide = node("section", "");
-  const uncertain = node("section", "");
-  const outside = node("section", "");
-  for (const {ids, paragraph, family} of passages(points, findings, paragraphs)) {
-    const first = findings[ids[0]];
-    const section = sections[paragraph] ?? (first.start !== null ? outside :
-      wide.has(first.rule) ? documentWide : uncertain);
-    let parent = section;
-    if (ids.length > 1) {
-      parent = document.createElement("details");
-      const summary = node("summary", ids.length + " related findings");
-      const rules = new Set(ids.map(id => findings[id].rule));
-      let advice = findings[ids[0]].advice;
-      if (family === "wording") {
-        advice = rules.has("setup_resolution")
-          ? "Lead with what changed and replace stock expressions with specifics."
-          : "Replace wording like “" + excerpt(findings[ids[0]]) + "” with a specific action or result.";
-      } else if (rules.size > 1) {
-        advice = "These checks overlap. " + advice;
-      }
-      summary.append(node("span", advice));
-      const together = node("button", "Show together");
-      together.onclick = () => selectRanges(parts, ids.map(id => findings[id]));
-      parent.append(summary, together);
-      section.append(parent);
-    }
-    for (const id of ids) {
-      const {rule, penalty, advice, start, end} = findings[id];
-      const located = start !== null && start < end;
-      const card = document.createElement(located ? "button" : "div");
-      const label = rule === "paragraph_cv" ? "Paragraph length variation" : humanize(rule);
-      card.append(node("strong", label + " · " + penalty));
-      if (section === documentWide) card.append(wide.get(rule) + " ");
-      if (located) {
-        card.append(node("q", excerpt(findings[id])));
-        card.onclick = () => selectRanges(parts, [findings[id]]);
-      }
-      card.append(advice);
-      parent.append(card);
-      cards[id] = card;
-    }
-  }
-  function disclose(section, label) {
+    const number = (counts.get(item.kind) ?? 0) + 1;
+    counts.set(item.kind, number);
     const box = node("details", "");
-    const count = section.querySelectorAll("strong").length;
-    const summary = node("summary", label);
-    summary.append(" ", node("small", count + (count === 1 ? " finding" : " findings")));
-    box.append(summary, section);
+    box.append(blockSummary(item, item.kind + " " + number));
+    list.append(box);
+    return box;
+  });
+  const outside = node("details", "");
+  const documentWide = node("details", "");
+  const uncertain = node("details", "");
+  const ordered = findings.map((item, id) => ({...item, id}))
+    .sort((a, b) => (a.start ?? Infinity) - (b.start ?? Infinity));
+  let p = 0;
+  for (const item of ordered) {
+    const {id, rule, penalty, advice, start, end} = item;
+    const located = start !== null && start < end;
+    let box;
+    if (located) {
+      // Attribute cross-block matches by start, just like the displayed penalty.
+      while (p < paragraphs.length && paragraphs[p].end <= start) p++;
+      box = paragraphs[p]?.start <= start ? sections[p] : outside;
+    } else {
+      box = wide.has(rule) ? documentWide : uncertain;
+    }
+    const card = node(located ? "button" : "div", "");
+    const label = rule === "paragraph_cv" ? "Paragraph length variation" : humanize(rule);
+    card.append(node("strong", label + " · " + penalty));
+    if (box === documentWide) card.append(wide.get(rule) + " ");
+    if (located) {
+      card.append(node("q", excerpt(item)));
+      card.onclick = () => selectMatch(parts, item);
+    }
+    card.append(advice);
+    box.append(card);
+    cards[id] = card;
+  }
+  for (const box of sections) {
+    if (box.childElementCount === 1) box.append(node("p", "No findings."));
+  }
+  function extra(box, title) {
+    if (!box.childElementCount) return;
+    box.prepend(node("summary", title));
     list.append(box);
   }
-  function extra(section, title, explanation) {
-    if (!section.childElementCount) return;
-    section.prepend(node("p", explanation));
-    disclose(section, title);
-  }
-  extra(documentWide, "Document-wide", "These checks measure patterns across the draft. No single passage accounts for them.");
-  extra(uncertain, "No exact location", "The analyzer supplied no verified text range for these findings.");
-  const other = node("details", "");
-  other.append(node("summary", "Blocks without a match"));
-  for (const section of sections) {
-    if (section.childElementCount > 1) disclose(section, section.dataset.label);
-    else {
-      section.querySelector("b").textContent = section.dataset.label;
-      other.append(section);
-    }
-  }
-  extra(outside, "Other passages", "These matches start outside the identified blocks.");
-  if (other.childElementCount > 1) list.append(other);
+  extra(outside, "Other passages");
+  extra(documentWide, "Document-wide");
+  extra(uncertain, "No exact location");
   return cards;
 }
 
-function paragraphButton({penalty, density, word_count}, title) {
-  const bar = document.createElement("button");
+function blockSummary({penalty, density, word_count}, title) {
+  const bar = document.createElement("summary");
   const number = node("b", title);
   const raw = node("span", "Penalty points: " + penalty);
   const rate = node("span", density === null ? "Fewer than 20 words*" : "Per 100 words: " + density.toFixed(1));
@@ -236,17 +161,13 @@ function annotate(text, findings, paragraphs) {
   const points = Array.from(text);
   const events = new Map();
   function edge(at) {
-    if (!events.has(at)) events.set(at, {starts: [], ends: [], paragraph: false});
+    if (!events.has(at)) events.set(at, {starts: [], ends: []});
     return events.get(at);
   }
   findings.forEach(({start, end}, id) => {
     if (start === null || start >= end) return;
     edge(start).starts.push(id);
     edge(end).ends.push(id);
-  });
-  paragraphs.forEach(({start, end}) => {
-    edge(start).paragraph = true;
-    edge(end);
   });
   const source = $("source");
   source.replaceChildren();
@@ -261,7 +182,6 @@ function annotate(text, findings, paragraphs) {
     // Index both ends so a jump selects every segment of this match, and no gaps.
     parts.set(at, part);
     parts.set(edges[i+1] - 1, part);
-    if (event?.paragraph) part.tabIndex = -1;
     if (active.size) {
       const ids = [...active];
       if (ids.length > 1) part.className = "layered";
@@ -271,9 +191,7 @@ function annotate(text, findings, paragraphs) {
       part.setAttribute("role", "button");
       part.onclick = () => {
         const card = cards[ids[next++ % ids.length]];
-        for (let group = card.closest("details"); group; group = group.parentElement.closest("details")) {
-          group.open = true;
-        }
+        card.closest("details").open = true;
         clearSelection();
         card.classList.add("selected");
         jump(card);
@@ -309,11 +227,7 @@ function profile(report, saved) {
       node("p", "This preset gives every draft the same advice. It does not assess this draft."), list);
   }
   const reviews = report.review_requirements;
-  if (!saved && !reviews.length) {
-    body.append(node("p", "No style rubric is available for this profile."));
-    return;
-  }
-  if (!saved) body.append(node("h3", "Style guidance (not scored)"));
+  if (!saved && reviews.length) body.append(node("h3", "Style guidance (not scored)"));
   function rubric(title, instructions) {
     const box = node("details", "");
     box.append(node("summary", title), ...instructions.map(text => node("p", text)));

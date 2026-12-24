@@ -196,7 +196,7 @@ def test_private_read_only_session_rejects_other_files_and_writes(
         assert other.read_bytes() == b"Private neighbor."
 
 
-def test_grouped_rules_keep_exact_jumps_counts_and_short_penalties(
+def test_collapsed_blocks_show_metrics_and_open_directly_to_exact_matches(
     tmp_path: Path,
 ) -> None:
     """Readers can inspect adjoining words, an overlap and a document-wide penalty."""
@@ -207,7 +207,9 @@ def test_grouped_rules_keep_exact_jumps_counts_and_short_penalties(
         "the last crate to the station.\n\nGo! Wait! Again! Now! Yes!\n\n"
         "Crucial update\n===\n- Crucial\n\n| Plan |\n| --- |\n| Crucial |\n\n"
         "```sh\n# Crucial\n```\n\n~~~sh\n\n# Crucial\nmake\n~~~\n\n"
-        "```example``` stays inline.\n\nCrucial change."
+        "```example``` stays inline.\n\nCrucial change.\n\n"
+        "> One\n\n# Next\n\n| Plan |\n| --- |\n| done |\n\n> Two\n\n"
+        "robust " + "word " * 60
     )
     # CR-only lines leave this inline code span in a prose block.
     text = text.replace("\n", "\r")
@@ -230,37 +232,63 @@ def test_grouped_rules_keep_exact_jumps_counts_and_short_penalties(
         expect(page.locator("#count")).to_contain_text(str(len(report["findings"])))
         expect(page.locator("#profile")).to_have_text("Profile: All rules")
         expect(page.locator("aside details[open]")).to_have_count(0)
+        expect(
+            page.locator("aside details details, #review details, #guidance > *")
+        ).to_have_count(0)
+        expect(page.locator("#profile")).to_be_visible()
+        expect(
+            page.locator("#profile").locator("xpath=ancestor::details")
+        ).to_have_count(0)
         summaries = page.locator("#findings > details > summary")
-        expect(summaries.filter(has_text="Heading")).to_have_count(2)
-        for label in ("Paragraph 1", "List", "Table", "Paragraph 6"):
-            expect(summaries.filter(has_text=label)).to_have_count(1)
-        summaries.filter(has_text="Heading").first.press("Space")
-        page.get_by_role("button", name="Show Heading").click()
-        expect(page.locator("#source .selected")).to_have_text("# Crucial news")
-        second = summaries.filter(has_text="Paragraph 2")
-        expect(second).to_have_accessible_name("Paragraph 2 1 finding")
-        second.press("Enter")
-        headings = page.locator("#findings h4 button")
-        short = headings.filter(has_text="Paragraph 2")
+        expect(summaries.locator("b")).to_have_text(
+            [
+                "Heading 1",
+                "Paragraph 1",
+                "Paragraph 2",
+                "Paragraph 3",
+                "Paragraph 4",
+                "Heading 2",
+                "List 1",
+                "Table 1",
+                "Code 1",
+                "Code 2",
+                "Paragraph 5",
+                "Paragraph 6",
+                "Quote 1",
+                "Heading 3",
+                "Table 2",
+                "Quote 2",
+                "Paragraph 7",
+            ]
+        )
+        full = summaries.filter(has_text="Paragraph 7")
+        expect(full).to_have_accessible_name(
+            "Paragraph 7 61 words Penalty points: 2 Per 100 words: 3.3"
+        )
+        for metric in full.locator("b, span").all():
+            expect(metric).to_be_visible()
+        short = summaries.filter(has_text="Paragraph 2")
         expect(short).to_contain_text("Penalty points: 2")
         expect(short).to_contain_text("Fewer than 20 words*")
         expect(page.locator("#threshold")).to_be_visible()
-        summaries.filter(has_text="without a match").press("Enter")
-        clean = headings.filter(has_text="Paragraph 3")
+        clean = summaries.filter(has_text="Paragraph 3")
         expect(clean).to_contain_text("Per 100 words: 0.0")
-        clean.press("Enter")
-        expect(page.locator("#source .selected")).to_have_text(text.split("\r\r")[2])
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         wide = page.locator("#findings > details", has_text="Document-wide")
         wide.locator("summary").press("Space")
         expect(wide).to_contain_text("Exclamation density")
-        expect(
-            page.locator("#findings > details", has_text="Paragraph 2").locator("q")
-        ).to_be_visible()
+        group = page.locator("#findings > details", has_text="paradigm shift")
+        summary = group.locator("summary")
+        summary.press("Enter")
+        expect(group.locator(":scope > button")).to_have_count(5)
+        expect(group.locator(":scope > :not(summary,button)")).to_have_count(0)
+        expect(group.locator("q").last).to_be_visible()
+        page.keyboard.press("Tab")
+        expect(group.locator("button").first).to_be_focused()
+        summary.press("Space")
         overlap = page.locator("mark", has_text="paradigm")
         overlap.press("Enter")
-        group = page.locator("#findings section details[open]")
-        expect(group.locator("q")).to_have_count(4)
+        expect(group.locator(".selected")).to_be_focused()
         expect(group.locator(".selected")).to_contain_text("Slop word")
         overlap.click()
         expect(group.locator(".selected")).to_contain_text("Cliche phrase")
@@ -269,12 +297,9 @@ def test_grouped_rules_keep_exact_jumps_counts_and_short_penalties(
         assert "".join(selected.all_text_contents()) == "paradigm shift"
         group.locator("button", has_text="seamless").click()
         expect(selected).to_have_text("seamless")
-        group.get_by_role("button", name="Show together").press("Space")
-        assert selected.all_text_contents() == [
-            "holistic",
-            "seamless",
-            "paradigm shift",
-        ]
+        overlap.press("Space")
+        group.locator(".selected").press("Enter")
+        expect(selected).to_have_text("paradigm")
         assert page.locator("#source").text_content() == text
 
 
@@ -294,7 +319,8 @@ def test_theme_survives_relaunch_without_losing_edits_or_saving_draft(
         ) as url:
             page.goto(url)
             expect(page.locator("#profile")).to_have_text("Profile: Professional email")
-            page.locator("#profile").press("Enter")
+            expect(page.locator("#guidance li").first).to_be_visible()
+            expect(page.locator("aside details details")).to_have_count(0)
             expect(page.locator("#guidance li")).to_have_count(6)
             expect(page.locator("#guidance")).to_contain_text(
                 "Pending contextual review"
