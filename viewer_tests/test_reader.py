@@ -72,7 +72,9 @@ def test_watch_edit_conflict_and_exact_text(
             expect(page.locator("#mode")).to_have_text("Live updates from source")
             assert not page_file.parent.exists()
             assert urlsplit(page.url).hostname == "127.0.0.1" and "#" not in page.url
-            expect(page.locator("#signal")).to_contain_text("raw 3,")
+            signal = page.locator("#signal")
+            expect(signal).to_contain_text("raw 3,")
+            expect(signal).not_to_contain_text("EcoGPT")
             expect(page.locator("#score")).to_have_text(f"{expected}/100")
             replacement = draft.with_suffix(".new")
             draft.rename(replacement)

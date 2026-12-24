@@ -86,7 +86,7 @@ uvx --from 'git+https://github.com/mlgill/slop-sleuth@<full-commit-sha>' slop-gu
 
 An upstream PyPI release does not select Slop Sleuth. A bare `uvx slop-guard` may reuse a previously installed tool, so checking it on one machine does not establish what a fresh setup will run.
 
-Every published docs page also exposes a raw Markdown sibling at the same slug. For example, the rendered `get-started` page lives alongside `/docs/get-started.md`, which makes scripted crawling easier for agents and automation.
+GitHub Pages is disabled. Read Markdown in the repository’s `docs/` directory or build the documentation locally with `make docs-build`.
 
 ## Use an installed executable
 

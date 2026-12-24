@@ -68,5 +68,5 @@ def predict(text: str, model: Path) -> str:
     return (
         f"First {min(len(words), 160)} of {len(words)} words · raw {total:g}, "
         f"{relation} cutoff {cutoff:g}. Provenance proxy only. "
-        f"Authorship unknown. Model {digest[:12]} · EcoGPT (ecogpt.com)"
+        f"Authorship unknown. Weights {digest[:12]} · origin unverified"
     )
